@@ -190,3 +190,7 @@ body .navlinks{gap:clamp(13px,2vw,27px)}
  .cinema-stage[data-home=true] .scene-render-label{margin-bottom:60px}
 }
 @media(prefers-reduced-motion:reduce){.cinema-track[data-walkthrough],.cinema-track.home-track[data-walkthrough]{height:auto;min-height:0}.cinema-copy{transition:none}.cinema-copy.camera-moving{opacity:1;transform:none}}
+/* Focused chapter links must never scroll the image's internal clipping box. */
+@supports(overflow:clip){.cinema-stage,.cinema-viewport{overflow:clip}}
+.cinema-viewport>.cinema-bottom{padding-bottom:36px}
+@media(max-width:700px){.cinema-viewport>.cinema-bottom{padding-bottom:22px}}
