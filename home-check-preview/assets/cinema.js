@@ -78,7 +78,7 @@ function install(track){
  function select(i){
   if(i===lastIdx)return;
   lastIdx=i;chapters.forEach((b,n)=>{if(n===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  if(index)index.textContent=String(i+1).padStart(2,'0');
+  
   if(home)return;
   const step=cfg.steps[i];if(!step)return;
   // Change one coherent chapter. No card pile or duplicated controls.
@@ -147,7 +147,7 @@ const buttons=[...root.querySelectorAll('[data-gallery-index]')],first=root.quer
 const title=root.querySelector('[data-gallery-title]'),copy=root.querySelector('[data-gallery-copy]'),count=root.querySelector('[data-gallery-counter]'),link=root.querySelector('[data-gallery-link]');
 let curr=0,token=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function select(i){const item=data[i];if(!item||i===curr)return;const request=++token;const img=new Image();img.onload=()=>{if(request!==token)return;curr=i;root.classList.add('replacing');second.src=img.src;second.classList.add('visible');first.classList.add('fade');buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
-setTimeout(()=>{if(request!==token)return;title.textContent=item.name+'.';copy.textContent=item.text;count.textContent=String(i+1).padStart(2,'0')+' / 03';link.href=item.href;root.classList.remove('replacing')},reduced?0:100);
+setTimeout(()=>{if(request!==token)return;title.textContent=item.name+'.';copy.textContent=item.text;if(count)count.textContent='';link.href=item.href;root.classList.remove('replacing')},reduced?0:100);
 setTimeout(()=>{if(request!==token)return;first.src=img.src;first.alt=item.name+'-inspired original aerial rendering';first.classList.remove('fade');second.classList.remove('visible')},reduced?0:820);
 };img.src='../assets/'+item.image+'-overview.webp'}
 buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
