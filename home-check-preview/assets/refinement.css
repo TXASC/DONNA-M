@@ -194,3 +194,30 @@ body .navlinks{gap:clamp(13px,2vw,27px)}
 @supports(overflow:clip){.cinema-stage,.cinema-viewport{overflow:clip}}
 .cinema-viewport>.cinema-bottom{padding-bottom:36px}
 @media(max-width:700px){.cinema-viewport>.cinema-bottom{padding-bottom:22px}}
+/* True video scrub—no zoom, poster scale, or image morph. */
+.cinema-viewport>.walk-film,.cinema-viewport>.walk-poster{
+ grid-area:1/1;position:relative;inset:auto;align-self:stretch;justify-self:stretch;
+ width:100%;height:100%;min-width:0;min-height:0;display:block;object-fit:cover;object-position:center;z-index:-4
+}
+.walk-film{opacity:0}
+.cinema-stage.film-ready .walk-film{opacity:1}
+.cinema-stage.film-ready .walk-poster{visibility:hidden}
+[data-video-walk]{height:calc(100svh + (var(--scene-count,3) - 1)*70svh);min-height:1450px}
+[data-video-walk] .cinema-copy p{font-size:18px;font-weight:550}
+[data-video-walk] .cinema-copy .step-title{font-size:clamp(47px,6.3vw,94px);max-width:710px}
+[data-video-walk] .cinema-copy.camera-moving{opacity:0}
+[data-video-walk].film-unavailable{height:auto;min-height:0}
+[data-video-walk].film-unavailable .cinema-stage{position:relative;height:calc(100svh - var(--navH))}
+[data-video-walk].film-unavailable .cinema-scroll,[data-video-walk].film-unavailable .chapter-nav{display:none}
+[data-video-walk] .chapter-nav button:disabled{opacity:.5;cursor:default}
+@media(max-width:700px){
+ [data-video-walk]{height:calc(100svh + (var(--scene-count,3) - 1)*65svh);min-height:1150px}
+ [data-video-walk] .cinema-copy .step-title{font-size:clamp(36px,9.5vw,57px)}
+ [data-video-walk] .walk-film,[data-video-walk] .walk-poster{object-position:60% center}
+}
+@media(prefers-reduced-motion:reduce){[data-video-walk]{height:auto;min-height:0}[data-video-walk] .cinema-stage{position:relative}}
+[data-video-walk] .scene-render-label{justify-self:start;align-self:start;margin:86px 0 0 max(30px,calc((100% - var(--max))/2));color:#f7e9d1;font-size:11px}
+[data-video-walk] .cinema-stage[data-home=true] .scene-render-label{margin-bottom:0}
+[data-video-walk] .cinema-bottom{background:linear-gradient(0deg,#07180ebb,transparent)}
+[data-video-walk] .walk-film{object-fit:cover;object-position:center}
+@media(max-width:700px){[data-video-walk] .scene-render-label{margin:66px 0 0 18px;font-size:10px}}

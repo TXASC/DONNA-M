@@ -1,7 +1,110 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#223a30"><title>Seller net sheet | Mallory Adams · Design preview</title><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/cinema.css?v=4"><link rel="stylesheet" href="../assets/refinement.css?v=1"><script defer src="../assets/site.js?v=5"></script><script defer src="../assets/cinema.js?v=5"></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#223a30"><title>Seller planning | Mallory Adams · Design preview</title><link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/cinema.css?v=4"><link rel="stylesheet" href="../assets/refinement.css?v=2"><script defer src="../assets/site.js?v=5"></script><link rel="stylesheet" href="../assets/seller-journey.css?v=1"><script defer src="../assets/seller-journey.js?v=1"></script></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="nav"><div class="wrap navin"><a class="brand" href="../">Mallory Adams<span>North Texas real estate</span></a><button class="menu" id="menu-toggle" aria-expanded="false" aria-controls="navlinks">Menu <span aria-hidden="true">☰</span></button><nav id="navlinks" class="navlinks" aria-label="Main navigation"><a href="../home-check/">Home Check</a><a href="../my-home/" class="home-nav">My Home</a><a href="../sell/" aria-current="page">Selling</a><a href="../buy/">Buying</a><a href="../neighborhoods/">Explore</a><a href="../about/">About</a><a class="btn small" href="../about/#connect">Let's talk</a></nav></div></header>
-<main id="main"><section class="content-hero"><div class="wrap"><span class="eyebrow">Plan your sale</span><h1>Estimate your sale proceeds</h1><p class="lead">Enter your expected sale price and costs to compare what you might keep.</p></div></section><section class="section tight"><div class="wrap two-col"><form class="paper" id="net-form" autocomplete="off"><div class="section-head" style="margin-bottom:15px"><h3>Your numbers</h3><button type="button" id="net-example" class="btn text small">Use example</button></div><div class="form-row"><div class="field"><label for="price">Expected sale price ($)</label><input type="number" min="1" max="100000000" step=".01" id="price" placeholder="400000"></div><div class="field"><label for="spread">Scenario difference ($)</label><input type="number" min="0" max="100000000" step=".01" id="spread" value="25000"></div></div><div class="field"><label for="payoff">Mortgage and other payoff ($)</label><input type="number" min="0" max="100000000" step=".01" id="payoff" placeholder="Enter amount"></div><div class="field"><label for="fee">Negotiated brokerage costs ($)</label><input type="number" min="0" max="100000000" step=".01" id="fee" placeholder="Enter amount"></div><div class="form-row"><div class="field"><label for="closing">Closing costs ($)</label><input type="number" min="0" max="100000000" step=".01" id="closing"></div><div class="field"><label for="concessions">Concessions ($)</label><input type="number" min="0" max="100000000" step=".01" id="concessions"></div></div><div class="field"><label for="other">Other costs and repairs ($)</label><input type="number" min="0" max="100000000" step=".01" id="other"></div><button class="btn" type="submit">Calculate</button> <button class="btn text" type="button" id="net-reset">Clear</button></form><div class="paper result"><span class="eyebrow">Your estimated proceeds</span><div class="tool-amount" id="net-value" aria-live="polite">—</div><p class="fine" id="net-status">Enter your numbers.</p><div class="scenario-grid"><div class="scenario"><span>Lower price</span><strong id="scenario-low">—</strong></div><div class="scenario mid"><span>Your price</span><strong id="scenario-mid">—</strong></div><div class="scenario"><span>Higher price</span><strong id="scenario-high">—</strong></div></div><p id="net-breakdown" class="fine"></p><div class="result-actions"><button class="btn small" type="button" data-demo-dialog>Review my selling plan</button><button class="btn alt small" data-print type="button">Print</button></div></div></div></section><section class="section white tight"><div class="wrap split"><div><span class="eyebrow">Preparing to sell</span><h2>Before you list</h2></div><ol class="steps"><li><div><strong>Understand the numbers</strong><p>Review a realistic sale price and your payoff, fees and expenses.</p></div></li><li><div><strong>Consider the timing</strong><p>Decide when you'd need to move and what happens next.</p></div></li><li><div><strong>Make a plan together</strong><p>Choose the preparation that makes sense for your property and goals.</p></div></li></ol></div></section></main>
-<footer class="footer"><div class="wrap"><div class="footer-top"><a class="brand" href="../">Mallory Adams<span>North Texas real estate</span></a><nav class="footer-nav" aria-label="Footer"><a href="../home-check/">Home Check</a><a href="../my-home/">My Home</a><a href="../sell/">Sell</a><a href="../buy/">Buy</a><a href="../neighborhoods/">Explore</a><a href="../first-home-night/">First Home Night</a></nav></div><div class="footer-fine"><p>Design preview. Local renderings are illustrative; property records and homeowner history use fictional examples. No live lookups, submissions or communications. Calculators use the amounts you enter. Final brokerage notices, permissions and data connections are pending.</p></div></div></footer>
-<dialog id="demo-dialog" aria-labelledby="dlg-title"><span class="eyebrow">Design preview</span><h3 id="dlg-title">Your next step</h3><p>This is where a requested conversation with Mallory would start. Nothing was submitted and no personal information has been collected.</p><div class="dialog-actions"><button class="btn noarrow" id="dialog-close">Done</button></div></dialog>
+<main id="main" class="seller">
+  <section class="seller-intro">
+    <div class="wrap seller-intro-inner">
+      <div>
+        <p class="seller-caption">Plan your sale</p>
+        <h1>Sell with clarity</h1>
+        <p class="seller-lead">No guesses required.</p>
+      </div>
+      <div class="seller-intro-art" aria-hidden="true">
+        <img src="../assets/highlands-porch.webp" alt="" width="1672" height="941">
+      </div>
+    </div>
+  </section>
+  <section class="seller-workspace" aria-label="Seller planner">
+    <div class="wrap">
+      <div class="seller-toolbar">
+        <div class="seller-workspace-title">
+          <h2>Your selling plan</h2>
+          <span class="seller-mode-label" id="seller-mode-label">Your figures</span>
+        </div>
+        <div class="seller-source" role="group" aria-label="Planning mode">
+          <button type="button" id="seller-personal" aria-pressed="true">My plan</button>
+          <button type="button" id="seller-example" aria-pressed="false">Try example</button>
+        </div>
+      </div>
+      <div class="seller-timing" aria-label="Selling timeline">
+        <span class="seller-small-label">Your timing</span>
+        <fieldset id="seller-timing-choices" class="seller-timing-options"><legend class="seller-sr">Your timing</legend>
+          <label><input type="radio" name="seller-timing" value="exploring"><span>Just exploring</span></label>
+          <label><input type="radio" name="seller-timing" value="soon"><span>Moving soon</span></label>
+          <label><input type="radio" name="seller-timing" value="flexible"><span>Flexible timing</span></label>
+        </fieldset><button type="button" class="seller-timing-action" id="seller-timing-action" hidden>See open questions</button>
+      </div>
+      <div class="seller-layout">
+        <div class="seller-primary">
+          <nav class="seller-progress" aria-label="Plan sections">
+            <button type="button" data-step="price" aria-current="step"><span class="seller-step-dot"></span><span>Price</span><span class="seller-sr" data-step-status="price">Not entered</span></button>
+            <button type="button" data-step="payoff"><span class="seller-step-dot"></span><span>Payoff</span><span class="seller-sr" data-step-status="payoff">Not entered</span></button>
+            <button type="button" data-step="costs"><span class="seller-step-dot"></span><span>Costs</span><span class="seller-sr" data-step-status="costs">Not entered</span></button>
+            <button type="button" data-step="review"><span class="seller-step-dot"></span><span>Review</span><span class="seller-sr" data-step-status="review">Not ready</span></button>
+          </nav>
+          <div id="seller-panels" class="seller-stage" aria-label="Current planning section">
+            <section data-panel="price" aria-labelledby="seller-price-title">
+              <div class="seller-stage-head"><div><p class="seller-caption">Start here</p><h2 id="seller-price-title" tabindex="-1">Your sale price</h2></div><span class="seller-state" id="seller-price-state">Open</span></div>
+              <div data-editor="price"></div>
+              <details class="seller-help"><summary>Find a price</summary><p>A pricing conversation can establish a realistic range using recent comparable sales and your home's condition. County appraisal values are not a market price. In this preview, choose “Not sure” until you have a figure.</p><button type="button" class="btn text small" data-demo-dialog>Prepare questions</button></details>
+            </section>
+            <section data-panel="payoff" aria-labelledby="seller-payoff-title" hidden>
+              <div class="seller-stage-head"><div><p class="seller-caption">What you owe</p><h2 id="seller-payoff-title" tabindex="-1">Loan payoff</h2></div><span class="seller-state" id="seller-payoff-state">Open</span></div>
+              <div data-editor="payoff"></div>
+              <details class="seller-help"><summary>Find payoff amount</summary><p>Request a dated payoff estimate from your lender. Include any other mortgages or liens you expect to settle at closing. If you have not confirmed the total, leave it open. Do not substitute a monthly payment.</p></details>
+            </section>
+            <section data-panel="costs" aria-labelledby="seller-costs-title" hidden>
+              <div class="seller-stage-head"><div><p class="seller-caption">No assumed fees</p><h2 id="seller-costs-title" tabindex="-1">Selling costs</h2></div><span class="seller-state" id="seller-costs-state">Open</span></div>
+              <p class="seller-subtitle">Choose what applies.</p>
+              <div class="seller-cost-list" id="seller-cost-list"></div>
+              <details class="seller-help"><summary>Avoid double counting</summary><p>Enter each applicable expense once. For example, a repair credit already included in buyer credits should not also be counted under repairs. Ask for estimates before committing to costs.</p></details>
+            </section>
+            <section data-panel="review" aria-labelledby="seller-review-title" hidden>
+              <div class="seller-stage-head"><div><p class="seller-caption">Your call</p><h2 id="seller-review-title" tabindex="-1">Review your plan</h2></div><span class="seller-state" id="seller-review-state">Open</span></div>
+              <div id="seller-review-open"></div>
+              <div id="seller-review-ready" hidden>
+                <div id="seller-scenarios" class="seller-scenarios"></div>
+                <div class="seller-recap" id="seller-recap"></div>
+                <p id="seller-net-note" class="seller-review-note" role="status"></p>
+              </div>
+              <div class="seller-review-actions">
+                <button class="btn small" type="button" data-demo-dialog>Prepare questions</button>
+                <button class="btn text small" type="button" id="seller-print">Print my plan</button>
+              </div>
+            </section>
+          </div>
+          <div class="seller-stage-actions">
+            <button type="button" id="seller-back" class="btn text" hidden>Back</button>
+            <div class="seller-action-spacer"></div>
+            <button type="button" id="seller-next" class="btn">Continue</button>
+          </div>
+        </div>
+        <aside class="seller-ledger" aria-label="Live plan summary">
+          <div class="seller-ledger-title">
+            <p class="seller-caption">Live estimate</p>
+            <h2>What you keep</h2>
+          </div>
+          <div id="seller-net" class="seller-net" aria-live="polite" aria-atomic="true">Not ready yet</div>
+          <p id="seller-net-sub" class="seller-net-sub">Open questions remain.</p>
+          <dl class="seller-ledger-lines">
+            <div><dt>Sale price</dt><dd id="seller-ledger-price">Open</dd></div>
+            <div><dt>Loan payoff</dt><dd id="seller-ledger-payoff">Open</dd></div>
+            <div><dt>Selling costs</dt><dd id="seller-ledger-costs">Open</dd></div>
+          </dl>
+          <div id="seller-ledger-next" class="seller-ledger-next">
+            <span class="seller-caption">Next to clarify</span>
+            <button type="button" id="seller-next-needed">Sale price <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="seller-ledger-bottom"><button type="button" id="seller-reset" class="seller-quiet">Clear this plan</button></div>
+        </aside>
+      </div>
+      <p class="seller-private"><span aria-hidden="true">◈</span> Private, unsaved figures.</p>
+      <noscript><p>Enable JavaScript to use the planning worksheet. No figures are submitted.</p></noscript>
+    </div>
+  </section>
+  <dialog id="seller-reset-dialog" aria-labelledby="seller-reset-title"><h3 id="seller-reset-title">Clear this plan?</h3><p>Entered figures in this tab will be discarded.</p><div class="dialog-actions"><button type="button" class="btn alt" id="seller-reset-cancel">Keep figures</button><button type="button" class="btn" id="seller-reset-confirm">Clear plan</button></div></dialog>
+  <div class="seller-sr" id="seller-live" role="status" aria-live="polite"></div>
+</main>
+<footer class="footer"><div class="wrap"><div class="footer-top"><a class="brand" href="../">Mallory Adams<span>North Texas real estate</span></a><nav class="footer-nav" aria-label="Footer"><a href="../home-check/">Home Check</a><a href="../my-home/">My Home</a><a href="../sell/">Sell</a><a href="../buy/">Buy</a><a href="../neighborhoods/">Explore</a><a href="../first-home-night/">First Home Night</a></nav></div><div class="footer-fine"><p>Design preview. Local renderings are illustrative; property records and homeowner history use fictional examples. No live lookups, submissions or communications. Seller figures are hypothetical or entered in this tab. No values are stored or transmitted. This is a planning worksheet, not a valuation, tax calculation, or closing statement. Final brokerage notices, permissions and data connections are pending.</p></div></div></footer>
+<dialog id="demo-dialog" aria-labelledby="dlg-title"><h3 id="dlg-title">Prepare your questions</h3><p>This preview does not send anything. Keep a pricing review, payoff statement and cost estimates handy for a conversation with Mallory.</p><div class="dialog-actions"><button class="btn noarrow" id="dialog-close">Done</button></div></dialog>
 </body></html>
