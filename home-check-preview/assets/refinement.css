@@ -221,3 +221,8 @@ body .navlinks{gap:clamp(13px,2vw,27px)}
 [data-video-walk] .cinema-bottom{background:linear-gradient(0deg,#07180ebb,transparent)}
 [data-video-walk] .walk-film{object-fit:cover;object-position:center}
 @media(max-width:700px){[data-video-walk] .scene-render-label{margin:66px 0 0 18px;font-size:10px}}
+/* More physical scroll distance for continuous film; override earlier hero track heights. */
+.cinema-track[data-video-walk],.cinema-track.home-track[data-video-walk]{height:calc(100svh + (var(--scene-count,3) - 1)*82svh);min-height:1900px}
+@media(max-width:700px){.cinema-track[data-video-walk],.cinema-track.home-track[data-video-walk]{height:calc(100svh + (var(--scene-count,3) - 1)*75svh);min-height:1550px}}
+.cinema-track[data-video-walk].film-unavailable{height:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){.cinema-track[data-video-walk],.cinema-track.home-track[data-video-walk]{height:auto;min-height:0}}
