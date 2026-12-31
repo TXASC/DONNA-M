@@ -7,15 +7,6 @@ const menu=$('#menu-toggle'), nav=$('#navlinks');
 if(menu&&nav){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});nav.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');nav.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){menu.setAttribute('aria-expanded','false');nav.classList.remove('open');menu.focus()}})}
 if(!reduced&&'IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}}),{threshold:.04});$$('.reveal').forEach(el=>obs.observe(el));}else $$('.reveal').forEach(el=>el.classList.add('visible'));
 $$('[data-print]').forEach(b=>b.addEventListener('click',()=>window.print()));
-const homeForm=$('#home-entry');if(homeForm){homeForm.addEventListener('submit',e=>{e.preventDefault();const val=$('#home-address').value.trim().toLowerCase();if(!val)return;const demo=val==='12 example lane' || val==='example home';window.location.href=homeForm.dataset.target+(demo?'#sample':'#search')})}
-const lookup=$('#lookup-form');
-if(lookup){
- const input=$('#lookup-address'), sample=$('#sample-result'), unknown=$('#unknown-result'), status=$('#lookup-status');
- function show(isSample){sample.hidden=!isSample;unknown.hidden=isSample;status.textContent=isSample?'Sample report ready. All values are fictional.':'Live address lookup is not enabled in this review. Use the official county source below.';if(!reduced) sample.hidden?unknown.scrollIntoView({behavior:'smooth',block:'nearest'}):sample.scrollIntoView({behavior:'smooth',block:'nearest'});}
- lookup.addEventListener('submit',e=>{e.preventDefault();if(!input.value.trim()){status.textContent='Enter the fictional sample address or use the sample button.';input.focus();return}show(['12 example lane','example home'].includes(input.value.trim().toLowerCase()));input.value='';});
- $('#load-sample').addEventListener('click',()=>{input.value='';show(true)});
- if(location.hash==='#sample')show(true);
-}
 function cents(v){if(v===''||v==null)return null;const x=String(v).trim();if(!/^\d+(?:\.\d{1,2})?$/.test(x))return null;const n=Number(x);return Number.isFinite(n)&&n<=100000000?Math.round(n*100):null}
 function calc(price,items){if(price===null||price<=0||items.some(x=>x===null))return null;return price-items.reduce((a,b)=>a+b,0)}
 const money=(n)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100===0?0:2,maximumFractionDigits:2}).format(n/100);
@@ -36,3 +27,4 @@ $$('[data-scene]').forEach(wrapper=>{
 $$('[data-demo-dialog]').forEach(b=>b.addEventListener('click',()=>{const d=$('#demo-dialog');if(d?.showModal){d.showModal()}else alert('Design review only. No message is sent or information collected.')}));
 const close=$('#dialog-close');if(close)close.addEventListener('click',()=>$('#demo-dialog').close());
 })();
+

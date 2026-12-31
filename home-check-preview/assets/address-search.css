@@ -1,0 +1,15 @@
+[hidden]{display:none!important}
+#lookup-form[aria-busy=true] button[type=submit]{cursor:wait;opacity:.7}
+#address-candidates{display:grid;gap:.5rem;padding-top:1rem}
+.address-option{font:inherit;text-align:left;border:1px solid #bdc6bd;background:#f5f2eb;color:#263c32;padding:.8rem 1rem;border-radius:5px;cursor:pointer}
+.address-option:hover,.address-option:focus-visible{border-color:#427157;background:#e5ece5}
+.live-address .result-title{font-size:clamp(1.5rem,2.4vw,2.2rem);overflow-wrap:anywhere}
+.live-address .fact-value{max-width:50%;text-align:right;overflow-wrap:anywhere}
+.live-address .result-actions{flex-wrap:wrap}
+.address-note,#parcel-extra{margin-top:1rem;padding-top:.75rem;border-top:1px solid #d5d9d0}
+.address-note summary,#parcel-extra summary{cursor:pointer;color:#375848;font-weight:600}
+.address-note p{font-size:.86rem;line-height:1.5;color:#43564c;margin:.75rem 0}
+.address-meta{font-size:.875rem}
+.address-meta div{display:flex;justify-content:space-between;gap:1rem}
+.address-meta dd{text-align:right;margin:0}
+@media(max-width:640px){.live-address .fact-value{font-size:1rem}.live-address .result-actions .btn{width:auto;flex:1 1 auto}}
