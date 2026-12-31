@@ -1,0 +1,9 @@
+# North Texas Home Check · design preview
+Read-only review sample. No live property lookup, lead submission, CRM integration, tracking, real property information or listing feed. All forms calculate or demonstrate locally. The rest of DONNA-M is unchanged. Do not connect or use for brokerage activity until Mallory and her broker approve disclosures and data/security checks.
+ 
+## Art and interaction
+- Gauhar Ali: [3D Real Estate Website Design](https://youtube.com/shorts/2G7y8z6l_fg) (visible still: warm architectural lighting, restrained nav and point-of-interest labels).
+- Avalostech: [Custom 3D scroll website](https://youtube.com/shorts/Gd1-akBWVIE) (title verified; playback did not load, so the review samples the concept of scroll-led depth rather than copying its sequence).
+- Three original generated architectural renderings. No reference photos republished. The Highlands is informed by publicly photographed established Carrollton brick homes and streets; [Carrollton city trail directory](https://www.cityofcarrollton.com/departments/departments-g-p/parks-recreation/parks-trails/trails). Downtown Plano is inspired by the former railway station, vintage streetcar and park: [Plano designated districts](https://www.plano.gov/locally-designated-districts). Frisco is inspired by the stage, lawn and walkways at [Fourth Street Plaza](https://www.friscotexas.gov/2047/4th-Street-Plaza). Renderings are illustrative, not exact documentary images, listing photographs, survey drawings or locator maps.
+- Existing Mallory portrait reused from this repository. Modified Playfair Display subset renamed North Texas Display; Inter redistributed as small local subsets under OFL, included in assets/fonts.
+- CSS transitions, selected hotspot/answer coordination, tactile buttons, progressive reveal, reduced-motion fallback, no scroll-jacking. No copyrighted video or music used.
