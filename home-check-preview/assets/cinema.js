@@ -17,23 +17,25 @@ const fragment=`
 precision mediump float;
 varying vec2 vUV;
 uniform sampler2D uWide; uniform sampler2D uStreet;
-uniform sampler2D uWideDepth; uniform sampler2D uStreetDepth;
+uniform sampler2D uWideDepth; uniform sampler2D uStreetDepth; uniform sampler2D uDetail; uniform sampler2D uDetailDepth;
 uniform vec2 uCover;
 uniform vec2 uWideShift; uniform vec2 uStreetShift;
 uniform float uWideZoom; uniform float uStreetZoom;
-uniform float uMix; uniform float uLight;
+uniform float uMix; uniform float uLight; uniform float uDetailMix; uniform vec2 uDetailShift; uniform float uDetailZoom;
 vec3 shot(sampler2D img,sampler2D dep,vec2 shift,float zoom){
  vec2 local=(vUV-0.5)*uCover/zoom+0.5;
  float d=texture2D(dep,clamp(local,0.001,0.999)).r;
- vec2 uv=local+shift*(0.45+0.85*d);
+ vec2 uv=local+shift*(0.92+0.20*d);
  float d2=texture2D(dep,clamp(uv,0.002,0.998)).r;
- uv=local+shift*(0.45+0.85*mix(d,d2,0.45));
+ uv=local+shift*(0.92+0.20*mix(d,d2,0.45));
  return texture2D(img,clamp(uv,0.002,0.998)).rgb;
 }
 void main(){
  vec3 a=shot(uWide,uWideDepth,uWideShift,uWideZoom);
  vec3 b=shot(uStreet,uStreetDepth,uStreetShift,uStreetZoom);
- vec3 color=mix(a,b,uMix);
+ vec3 c=shot(uDetail,uDetailDepth,uDetailShift,uDetailZoom);
+ vec3 color=mix(mix(a,b,uMix),c,uDetailMix);
+ color*=1.0-0.10*max(sin(3.14159*uMix),sin(3.14159*uDetailMix));
  float vignette=1.0-0.12*dot(vUV-0.5,vUV-0.5);
  float glow=pow(clamp(1.0-distance(vUV,vec2(0.84,0.88))*1.15,0.0,1.0),3.0);
  color=color*vignette+vec3(0.10,0.065,0.025)*glow*uLight;
@@ -41,11 +43,11 @@ void main(){
 }`;
 function frameState(p,ambient=0,focus=[.6,.55]){
  const mix=smooth(.19,.43,p),wideMove=smooth(0,.47,p),streetMove=smooth(.3,1,p),detail=smooth(.62,1,p);
- const zoomWide=1.035+wideMove*.23,zoomStreet=1.06+streetMove*.07+detail*.19;
+ const zoomWide=1.035+wideMove*.23,zoomStreet=1.06+streetMove*.09;
  // Values in source-frame UV. Keep within the excess available around the viewport.
  const wideShift=[lerp(-.014,.025,wideMove)+ambient*.002,lerp(.012,-.026,wideMove)];
- const streetShift=[lerp(-.021,.006,streetMove)+(focus[0]-.5)*detail*.19,lerp(.018,-.007,streetMove)+(.5-focus[1])*detail*.18];
- return {mix,zoomWide,zoomStreet,wideShift,streetShift,light:1+ambient*.2};
+ const streetShift=[lerp(-.021,.006,streetMove),lerp(.018,-.007,streetMove)];
+ return {mix,zoomWide,zoomStreet,wideShift,streetShift,detailMix:smooth(.64,.81,p),zoomDetail:1.045+detail*.10,detailShift:[-.012+.028*detail,.008-.012*detail],light:1+ambient*.2};
 }
 function createRenderer(canvas,stage,assets){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power',preserveDrawingBuffer:false});
@@ -54,17 +56,17 @@ function createRenderer(canvas,stage,assets){
  const pg=gl.createProgram();gl.attachShader(pg,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(pg,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
  const attr=gl.getAttribLocation(pg,'aPos');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
- const uniforms={};['uWide','uStreet','uWideDepth','uStreetDepth','uCover','uWideShift','uStreetShift','uWideZoom','uStreetZoom','uMix','uLight'].forEach(k=>uniforms[k]=gl.getUniformLocation(pg,k));
+ const uniforms={};['uWide','uStreet','uWideDepth','uStreetDepth','uCover','uWideShift','uStreetShift','uWideZoom','uStreetZoom','uMix','uLight','uDetail','uDetailDepth','uDetailMix','uDetailShift','uDetailZoom'].forEach(k=>uniforms[k]=gl.getUniformLocation(pg,k));
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
- assets.forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.uniform1i(uniforms[['uWide','uStreet','uWideDepth','uStreetDepth'][i]],i)});
+ assets.forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.uniform1i(uniforms[['uWide','uStreet','uWideDepth','uStreetDepth','uDetail','uDetailDepth'][i]],i)});
  let cw=0,ch=0,cover=[1,1];const ar=assets[0].naturalWidth/assets[0].naturalHeight;
  function resize(){const box=stage.getBoundingClientRect(),r=Math.min(devicePixelRatio||1,1.75,1920/Math.max(1,box.width),1200/Math.max(1,box.height));const w=Math.max(1,Math.round(box.width*r)),h=Math.max(1,Math.round(box.height*r));if(w===cw&&h===ch)return;cw=w;ch=h;canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);const screen=w/h;cover=screen>ar?[1,ar/screen]:[screen/ar,1];gl.uniform2f(uniforms.uCover,...cover)}
- function render(state){resize();gl.uniform2f(uniforms.uWideShift,...state.wideShift);gl.uniform2f(uniforms.uStreetShift,...state.streetShift);gl.uniform1f(uniforms.uWideZoom,state.zoomWide);gl.uniform1f(uniforms.uStreetZoom,state.zoomStreet);gl.uniform1f(uniforms.uMix,state.mix);gl.uniform1f(uniforms.uLight,state.light);gl.drawArrays(gl.TRIANGLES,0,6)}
+ function render(state){resize();gl.uniform2f(uniforms.uWideShift,...state.wideShift);gl.uniform2f(uniforms.uStreetShift,...state.streetShift);gl.uniform1f(uniforms.uWideZoom,state.zoomWide);gl.uniform1f(uniforms.uStreetZoom,state.zoomStreet);gl.uniform1f(uniforms.uMix,state.mix);gl.uniform1f(uniforms.uDetailMix,state.detailMix);gl.uniform2f(uniforms.uDetailShift,...state.detailShift);gl.uniform1f(uniforms.uDetailZoom,state.zoomDetail);gl.uniform1f(uniforms.uLight,state.light);gl.drawArrays(gl.TRIANGLES,0,6)}
  return {render,cover:()=>cover};
 }
 function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.decoding='async';img.onload=()=>resolve(img);img.onerror=reject;img.src=src})}
 function install(track){
- const stage=$('.cinema-stage',track),canvas=$('.cinema-canvas',track),poster=$('.cinema-poster:not(.alt)',track),altPoster=$('.cinema-poster.alt',track);
+ const stage=$('.cinema-stage',track),canvas=$('.cinema-canvas',track),poster=$('.cinema-poster:not(.alt):not(.detail)',track),altPoster=$('.cinema-poster.alt',track),detailPoster=$('.cinema-poster.detail',track);
  const cfg=JSON.parse($('script[type="application/json"]',track).textContent),home=!!cfg.home;
  const chapters=$$('.chapter-nav button',track),progress=$('.cinema-progress i',track),index=$('.cinema-index b',track),pin=$('.cinema-pin',track),pinText=$('.cinema-pin span',track);
  const title=$('.step-title',track),intro=$('.step-intro',track),kicker=$('.step-kicker',track),action=$('.step-action',track);
@@ -99,10 +101,10 @@ function install(track){
   if(renderer){try{renderer.render(state)}catch(e){renderer=null;stage.classList.remove('ready');loadError=true;}}
   if(!renderer){
    if(altPoster){
-    poster.style.opacity=String(1-state.mix);altPoster.style.opacity=String(state.mix);
+    poster.style.opacity=String((1-state.mix)*(1-state.detailMix));altPoster.style.opacity=String(state.mix*(1-state.detailMix));detailPoster.style.opacity=String(state.detailMix);
     if(!reduced){
       poster.style.transform='scale('+state.zoomWide+') translate('+(-state.wideShift[0]*100)+'%,'+(state.wideShift[1]*100)+'%)';
-      altPoster.style.transform='scale('+state.zoomStreet+') translate('+(-state.streetShift[0]*100)+'%,'+(state.streetShift[1]*100)+'%)';
+      altPoster.style.transform='scale('+state.zoomStreet+') translate('+(-state.streetShift[0]*100)+'%,'+(state.streetShift[1]*100)+'%)';detailPoster.style.transform='scale('+state.zoomDetail+') translate('+(-state.detailShift[0]*100)+'%,'+(state.detailShift[1]*100)+'%)';
     }
    }else{const next=state.mix>.5?cfg.street:cfg.wide;if(poster.getAttribute('src')!==next)poster.src=next;}
 
@@ -111,7 +113,7 @@ function install(track){
   select(idx);if(progress)progress.style.width=(lastP*100)+'%';
   if(pin&&cfg.steps&&!home&&!reduced){
    const step=cfg.steps[idx],p=projected(step.pinXY||focus,state);
-   const show=idx>0&&state.mix>.86&&p&&p[0]>.15&&p[0]<.86&&p[1]>.12&&p[1]<.8&&innerWidth>700;
+   const show=idx===1&&state.mix>.86&&state.detailMix<.1&&p&&p[0]>.15&&p[0]<.86&&p[1]>.12&&p[1]<.8&&innerWidth>700;
    pin.classList.toggle('show',!!show);
    if(show){pin.style.left=(p[0]*100)+'%';pin.style.top=(p[1]*100)+'%'}
   }
@@ -124,7 +126,7 @@ function install(track){
  select(0);
  window.addEventListener('scroll',()=>{measure();request()},{passive:true});window.addEventListener('resize',()=>{measure();request()},{passive:true});
  if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{active=e[0].isIntersecting;if(active){measure();request()}else if(raf){cancelAnimationFrame(raf);raf=0}},{threshold:0});io.observe(track)}else{active=true;}
- Promise.all([cfg.wide,cfg.street,cfg.wideDepth,cfg.streetDepth].map(loadImage)).then(images=>{
+ Promise.all([cfg.wide,cfg.street,cfg.wideDepth,cfg.streetDepth,cfg.detail,cfg.detailDepth].map(loadImage)).then(images=>{
   if(reduced)return;
   try{renderer=createRenderer(canvas,stage,images);renderer.render(frameState(0,0,focus));stage.classList.add('ready');stage.dataset.renderer='webgl-depth';measure();request();}
   catch(e){stage.dataset.renderer='image-fallback';stage.classList.add('cinema-fallback');loadError=true;measure();request()}
