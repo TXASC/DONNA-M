@@ -1,0 +1,66 @@
+/* Home Check: an editorial property dossier, with scene-led color and honest map states. */
+.homecheck-page{--hc-night:#172d36;--hc-deep:#10242c;--hc-slate:#233d47;--hc-gold:#f0c89c;--hc-gold-deep:#8c4b2e;--hc-paper:#fcf8ef;--hc-ink:#192e36;--hc-muted:#526268;--hc-line:#d8cfc0;--portrait-ink:var(--hc-ink);--portrait-muted:var(--hc-muted);--portrait-line:var(--hc-line)}
+html body.homecheck-page{background:var(--hc-paper)}
+html body.homecheck-page .check-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(315px,32vw,440px);display:flex;align-items:center;padding:clamp(36px,6vw,80px) 0;background:var(--hc-night);color:#fff8ed;border:0}
+.homecheck-page .portrait-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:-2}
+.homecheck-page .check-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10242ce9 0%,#10242cbd 38%,#10242c4d 100%),linear-gradient(0deg,#10242c9c,transparent 70%)}
+.homecheck-page .check-hero .portrait-intro{position:relative;width:min(1280px,calc(100% - 64px));grid-template-columns:minmax(0,1fr) minmax(0,.96fr);gap:clamp(24px,6vw,94px)}
+html body.homecheck-page .portrait-copy .eyebrow{color:var(--hc-gold);font-size:12px;letter-spacing:.13em}
+.homecheck-page .portrait-copy h1{color:#fff9ef;font-size:clamp(44px,6vw,86px);line-height:.99;letter-spacing:-.045em;text-shadow:0 4px 28px #10242c60}
+.homecheck-page .portrait-copy .lead{color:#fff0e1;font-size:clamp(16px,1.6vw,20px);margin-top:18px}
+.homecheck-page .homecheck-search{padding:clamp(18px,2.8vw,34px);background:#10242cd9;backdrop-filter:blur(18px);border:1px solid #f0c89c57;border-radius:6px;box-shadow:0 18px 55px #09191e4d}
+.homecheck-page #lookup-form .tool-title{color:#fff9ef;margin:0 0 18px;font-size:clamp(27px,3vw,38px)}
+.homecheck-page .lookup-controls label,.homecheck-page #lookup-status,.homecheck-page #lookup-form[aria-busy=true] #lookup-status{color:#f3e6d7}
+.homecheck-page .lookup-controls input{background:#fff9ef;border-color:#d4bba1;color:#172d36;min-height:56px;border-radius:3px;box-shadow:none}
+html body.homecheck-page #lookup-go{background:var(--hc-gold);border-color:var(--hc-gold);color:#172d36;min-height:56px;box-shadow:none}
+html body.homecheck-page #lookup-go:hover{background:#ffe0b6;border-color:#ffe0b6;color:#10242c}
+html body.homecheck-page #load-sample{color:#f8d4a9;min-height:44px}
+.homecheck-page .homecheck-tool{background:linear-gradient(155deg,#f9f2e4 0%,#fdf9f1 62%,#f6e8d5 100%);padding:clamp(24px,3vw,44px) 0}
+.homecheck-page .homecheck-empty{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.65fr);align-items:center;gap:35px;background:none;border:0;box-shadow:none;padding:12px 0 26px;min-height:0}
+.homecheck-page .empty-intro h2{color:var(--hc-ink);font-size:clamp(30px,3.2vw,46px)}
+html body.homecheck-page .empty-intro .eyebrow{color:var(--hc-gold-deep)}
+.homecheck-page .empty-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;gap:18px}
+.homecheck-page .empty-preview div{display:grid;justify-content:start;align-content:start;grid-template-columns:1fr;gap:6px;border:0;border-left:1px solid #c6b597;padding:6px 14px;color:var(--hc-ink)}
+.homecheck-page .empty-preview svg{width:30px;height:30px;fill:none;stroke:#955f40;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;margin-bottom:8px}
+.homecheck-page .empty-preview span{font:400 21px/1.15 var(--serif)}.homecheck-page .empty-preview small{text-align:left;color:var(--hc-muted)}
+.homecheck-page .homecheck-report{border:1px solid #cdbb9f;background:#fffaf0;box-shadow:0 16px 48px #152d361a;border-radius:6px}
+.homecheck-page .report-heading{background:linear-gradient(110deg,var(--hc-deep),var(--hc-slate));border-bottom:3px solid #d8a777;color:#fff8ed;padding:24px 30px}
+.homecheck-page .report-heading .badge{color:var(--hc-gold);background:none}
+.homecheck-page .report-heading .micro{background:#ffffff14;border-color:#f0c89c5e;color:#fff5e5}
+.homecheck-page .report-heading .result-title{color:#fff8ef;text-wrap:wrap}
+.homecheck-page .report-heading .fine{color:#e5d6c6}
+.homecheck-page .portrait-overview{background:#fffaf0;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(19px,3vw,40px)}
+.homecheck-page .property-map-frame{background:radial-gradient(ellipse at 40% 40%,#36565e,#172d36 72%);border:0;box-shadow:0 8px 24px #142d3638;border-radius:3px;aspect-ratio:8/5}
+.homecheck-page .property-map-frame[data-state=loading]::before{content:"";position:absolute;inset:0;opacity:.25;background:repeating-linear-gradient(0deg,#d5b38e33 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#d5b38e33 0 1px,transparent 1px 28px)}
+.homecheck-page .map-stage-status{background:#10242cf2;border-color:#e5b78f80;color:#fff9ef!important}
+.homecheck-page .map-title strong,.homecheck-page .portrait-facts-title h3{color:var(--hc-ink)}
+html body.homecheck-page .map-title .eyebrow,html body.homecheck-page .portrait-facts-title .eyebrow{color:var(--hc-gold-deep)}
+.homecheck-page .map-zoom button,.homecheck-page .map-layer{background:#fffaf0;color:var(--hc-ink);border-color:#a99b89}
+.homecheck-page .map-layer[aria-pressed=true]{background:var(--hc-night);color:#fff9ef;border-color:var(--hc-night)}
+.homecheck-page .map-controls a,.homecheck-page .map-layer-status,.homecheck-page .property-map figcaption{color:#4c6066!important}
+.homecheck-page .report-grid .fact strong,.homecheck-page .report-grid .fact-value,.homecheck-page .report-grid .fact-value.status{color:var(--hc-ink)}
+.homecheck-page .report-grid .report-feature{background:none}
+.homecheck-page .report-grid .report-feature .fact-value{color:#1c414b}
+.homecheck-page .report-grid .fact span{color:var(--hc-muted)}
+.homecheck-page .report-body summary,.homecheck-page .homecheck-sources summary,.homecheck-page .verdict-detail summary{color:#234b56;min-height:44px;align-content:center}
+.homecheck-page .report-body .result-actions .btn.alt{background:#fffaf0;color:#243e46;border-color:#95846f}
+.homecheck-page .verdict{background:#f7e7d3;border-top:1px solid #d3ac83;border-left:5px solid #ab6c45;color:var(--hc-ink)}
+.homecheck-page .verdict.good{background:#e3eee6;border-left-color:#426b53}
+.homecheck-page .verdict h3{color:var(--hc-ink)}
+.homecheck-page .nextsteps{background:var(--hc-night);border-top:0;color:#fff9ef}
+.homecheck-page .next-caption span{color:#e9d5c0}
+html body.homecheck-page .nextsteps #keep-home{background:var(--hc-gold);border-color:var(--hc-gold);color:#172d36}
+html body.homecheck-page .nextsteps .btn.alt{border-color:#d7b18b;color:#fff9ef;background:transparent}
+.homecheck-page .portrait-link{color:#f3cba4}
+.homecheck-page .portrait-learning{background:#fffaf1;border-top:1px solid #d8cbb9}
+.homecheck-page .portrait-learning h2{color:var(--hc-ink)}
+.homecheck-page .portrait-outro{position:relative;isolation:isolate;overflow:hidden;color:#fff8ef;background:linear-gradient(90deg,#10242cef,#10242c8c),url('highlands-interior.webp') center 58%/cover;padding:clamp(34px,5vw,72px) 0}
+.homecheck-page .portrait-outro p,.homecheck-page .portrait-outro .experience-link{color:#f6e0ca}
+html body.homecheck-page .portrait-outro .btn.light{background:var(--hc-gold);color:#172d36;border-color:var(--hc-gold)}
+.homecheck-page :is(a,button,input,summary):focus-visible{outline:3px solid #c27846;outline-offset:3px}
+@media(max-width:930px){.homecheck-page .check-hero .portrait-intro{grid-template-columns:1fr;gap:24px}.homecheck-page .check-hero::before{background:linear-gradient(0deg,#10242ce6,#10242c7d 100%)}.homecheck-page .portrait-overview{grid-template-columns:1fr}.homecheck-page .homecheck-search{max-width:620px;width:100%;padding:20px}.homecheck-page .homecheck-empty{grid-template-columns:1fr;gap:16px}}
+@media(max-width:600px){html body.homecheck-page .check-hero{min-height:0;padding:32px 0}.homecheck-page .check-hero .portrait-intro{width:calc(100% - 34px)}.homecheck-page .portrait-copy h1{font-size:48px}.homecheck-page .homecheck-search{padding:16px 13px}.homecheck-page .lookup-controls{grid-template-columns:minmax(0,1fr)}.homecheck-page .lookup-controls .field{grid-column:1}.homecheck-page #lookup-go{grid-row:2;grid-column:1;width:100%}.homecheck-page #lookup-status{grid-row:3;grid-column:1}.homecheck-page #load-sample{grid-row:4;grid-column:1;justify-self:start;min-height:44px}.homecheck-page .empty-preview{gap:5px}.homecheck-page .empty-preview div{padding:4px 9px}.homecheck-page .empty-preview span{font-size:17px}.homecheck-page .empty-preview small{font-size:11px}.homecheck-page .report-heading{padding:20px 16px}.homecheck-page .report-heading .result-title{font-size:29px}.homecheck-page .portrait-overview{padding:17px 15px 22px}}
+@media print{.homecheck-page .check-hero,.homecheck-page .portrait-learning,.homecheck-page .portrait-outro{display:none!important}.homecheck-page .report-heading .result-title,.homecheck-page .report-heading .badge,.homecheck-page .report-heading .fine,.homecheck-page .report-heading .micro{color:#172d36!important}.homecheck-page .verdict{background:#fff!important;border-left:0}}
+/* Once a record appears, the real property takes priority over the illustrative scene. */
+@media(min-width:931px){html body.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .check-hero{min-height:0;padding:24px 0}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy h1{font-size:clamp(36px,4.1vw,54px)}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy h1 br{display:none}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy .lead{margin-top:6px}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .homecheck-search{padding:16px 20px}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) #lookup-form .tool-title{font-size:25px;margin-bottom:8px}}
+@media(max-width:600px){.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy h1{font-size:35px}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy h1 br{display:none}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) .portrait-copy .lead{margin-top:5px}.homecheck-page:has(#live-result:not([hidden]),#sample-result:not([hidden])) #lookup-form .tool-title{font-size:21px;margin-bottom:8px}}

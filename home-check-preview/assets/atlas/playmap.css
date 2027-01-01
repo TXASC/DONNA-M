@@ -336,3 +336,48 @@ html body .play-enlarge[data-map-enable]{background:var(--scene-accent,#eed29e);
 html body .play-enlarge[data-map-enable]:hover{filter:brightness(1.08)}
 html body .geo-static,html body .geo-static-tip,html body .geo-mode-note{background-color:var(--scene-dark,#243d31)}
 html body .geo-static-tip,html body .geo-mode-note{color:var(--scene-text,#fff5df)}
+
+/* Keep the same measurable map viewport from static poster through WebGL.
+   MapLibre's dynamically injected .maplibregl-map{position:relative} must not
+   override its absolutely positioned container. */
+html body .play-board > .play-map-frame,
+html body .play-board > .play-map-frame.geo-ready{
+ position:relative;align-self:start;width:100%;height:auto;aspect-ratio:1000/710;
+ min-height:320px;max-height:none;overflow:hidden;isolation:isolate;
+}
+html body .play-map-frame > .geo-map,
+html body .play-map-frame > .geo-map.maplibregl-map{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:0;min-height:0;max-height:none;overflow:hidden;z-index:2;
+}
+html body .play-map-frame > .geo-map[hidden]{display:none!important}
+html body .geo-map .maplibregl-canvas-container{position:absolute;inset:0;width:100%;height:100%}
+html body .geo-map .maplibregl-canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+html body .geo-static{isolation:isolate}
+html body .geo-static-image{
+ position:absolute;inset:0;left:0;top:0;width:100%;height:100%;
+ background-color:transparent;background-position:center;background-size:100% 100%;
+ background-repeat:no-repeat;isolation:isolate;z-index:0;opacity:1;
+}
+html body .geo-static-image.is-loading{opacity:1}
+html body .geo-static-image > [data-static-poster]{
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+ object-fit:fill;object-position:center;max-width:none;z-index:0;
+ background:transparent!important;opacity:1!important;filter:none!important;mix-blend-mode:normal;
+}
+html body .geo-static-image > [data-static-trace]{
+ position:absolute;inset:0;width:100%;height:100%;z-index:1;
+ background:none!important;opacity:1;pointer-events:none;
+}
+html body .geo-static-image > [data-static-trace] > svg{
+ display:block;width:100%;height:100%;background:none!important;opacity:1;overflow:hidden;
+}
+html body .geo-static-shade{display:none}
+html body .geo-static-pins{z-index:3}
+html body .geo-static-north,html body .geo-static-tip{z-index:4}
+@media(max-width:760px){
+ html body .play-board > .play-map-frame,
+ html body .play-board > .play-map-frame.geo-ready{
+  aspect-ratio:1.05;min-height:300px;max-height:none;height:auto;
+ }
+}
