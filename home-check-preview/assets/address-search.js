@@ -38,17 +38,17 @@ const scene=$('#hc-scene');let flat=false,view=null,mark=null,house=null,at=null
 if(scene&&L){house=L.porch($('.fly-porch',scene),['Your street','County record','Flood map'])}
 async function curtain(){
  if(!scene)return;scene.hidden=false;scene.classList.remove('landed','still','flat');scene.scrollIntoView({behavior:L.calm?'auto':'smooth',block:'start'});house.reset();house.say('Finding your street');at=null;
- $('.fly-photo',scene)?.remove();if(flat)return;
+ scene._turn=(scene._turn||0)+1;scene.querySelectorAll('.fly-photo').forEach(o=>o.remove());if(flat||F.calm)return;
  if(view){F.dusk(view.map);mark?.remove();mark=null;return}
- try{view=await F.make($('.fly-map',scene),{interactive:true});if(at)arrive(...at)}catch{flat=true;if(at)arrive(...at)}
+ try{view=await F.make($('.fly-map',scene),{interactive:true,lost:()=>{view=null;mark=null;flat=true;if(at)arrive(...at)}});if(at)arrive(...at)}catch{flat=true;if(at)arrive(...at)}
 }
 function arrive(lon,lat,label){
  at=[lon,lat,label];
- if(flat){F.photo(scene,lon,lat,.0016).then(()=>{if(at?.[0]!==lon)return;house.say('Here it is');scene.classList.add('landed','flat')}).catch(()=>{});return}
+ if(flat||F.calm){F.descend(scene,lon,lat,.0016).then(all=>{if(!all||at?.[0]!==lon)return;if(F.calm&&!flat&&!scene.querySelector('.fly-play'))F.offer(scene,()=>{void curtain();[0,1,2].forEach(i=>house.lit(i));house.say('Flying to '+label);arrive(lon,lat,label)});house.say('Here it is');scene.classList.add('landed','flat')}).catch(()=>{});return}
  if(!view)return;
  F.fly(view.map,{center:[lon,lat],zoom:17.3,pitch:50,bearing:-20},4200);
  const here=()=>{if(at?.[0]!==lon)return;F.bright(view.map,1500);house.say('Here it is');mark=F.pin(view.gl,view.map,[lon,lat],label,'on','div');scene.classList.add('landed')};
- if(L.calm)here();else view.map.once('moveend',here);
+ view.map.once('moveend',here);
 }
 function offstage(){if(scene)scene.hidden=true}
 input.addEventListener('focus',()=>F?.load().catch(()=>{}),{once:true});

@@ -11,7 +11,7 @@ SITE=sys.argv[sys.argv.index('--site')+1].rstrip('/') if '--site' in sys.argv el
 BROKER=''   # broker's licensed or registered name, exactly as TREC lists it
 IABS=''     # path to the broker's completed Information About Brokerage Services PDF
 if SITE and not (BROKER and IABS): sys.exit('Add BROKER and IABS before a launch build. Texas requires both.')
-V='20270103'; e=html.escape
+V='20270104'; e=html.escape
 DESC={'':'Free property tax break check for Dallas-area homes. See whether the county shows a homestead exemption, then plan your next move with Mallory Adams.',
 'home-check/':'Type a Dallas-area address and see what the county has on file: homestead exemption, appraised value, year built and flood zone. Free, no sign-up.',
 'my-home/':'Keep your home’s maintenance, equipment and service history in one place, stored on your own device.',
