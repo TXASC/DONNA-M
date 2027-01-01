@@ -16,13 +16,26 @@ function points(r,e){
 function init(){
  const scene=q('#hc-scene'),frame=q('#property-map-frame'),reticle=q('#map-reticle'),scale=q('#map-scale'),loading=q('#map-loading'),layer=q('#map-flood-toggle'),status=q('#map-layer-status'),geometry=q('#property-flood-geometry'),out=q('#map-zoom-out'),into=q('#map-zoom-in'),template=q('#property-aerial-template'),retry=q('#map-retry');
  if(!scene||!frame||!layer||!geometry||!template||!retry)return null;
- let aerial=null,position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,imageRequests=new Set(),hedgeTimer=null,attemptGeneration=0,floodOn=false,ready=false,view=null;
+ let aerial=null,position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,imageRequests=new Set(),hedgeTimer=null,attemptGeneration=0,floodOn=false,ready=false,view=null,parcelRings=null,parcelSource=null;
+ const parcelGroup=q('#property-parcel-geometry'),parcelLabel=q('#parcel-map-label');
+ function parcelView(){
+  if(!parcelRings)return extent(position[0],position[1],index);
+  const ps=parcelRings.flat(),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const base=Math.max(100/Math.cos(position[1]*rad),(maxX-minX)*1.35,(maxY-minY)*W/H*1.35),dx=Math.max(base*.72,widths[index]/420*base),dy=dx*H/W,x=(minX+maxX)/2,y=(minY+maxY)/2;
+  return {xmin:x-dx/2,ymin:y-dy/2,xmax:x+dx/2,ymax:y+dy/2,spatialReference:{wkid:3857}};
+ }
+ function drawParcel(){
+  if(!parcelGroup)return;parcelGroup.replaceChildren();if(!parcelRings||!view)return;
+  const d=parcelRings.map(r=>points(r,view)).join(' ');if(!d)return;
+  for(const [stroke,width,fill] of [['#19262b','7','none'],['#ffd598','3.5','#ffd59820']]){const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill',fill);path.setAttribute('fill-rule','evenodd');path.setAttribute('stroke',stroke);path.setAttribute('stroke-width',width);path.setAttribute('stroke-linejoin','round');parcelGroup.append(path)}
+ }
+ const mapNote=()=>parcelRings?'CAD parcel · '+parcelSource:'Approximate address · no boundary';
  const stopImage=(winner=null)=>{attemptGeneration++;clearTimeout(hedgeTimer);for(const req of imageRequests){clearTimeout(req.timer);req.image.onload=null;req.image.onerror=null;if(req.image!==winner){req.image.removeAttribute('src');req.image.remove()}}imageRequests.clear()};
  const clearAerial=()=>{if(aerial){aerial.remove();aerial=null}};
  const cancelLayer=()=>{layerGeneration++;if(layerAbort){layerAbort.abort();layerAbort=null}geometry.replaceChildren()};
- function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=next!=='ready';scale.hidden=next!=='ready';layer.disabled=next!=='ready';retry.hidden=next!=='unavailable'}
- function controls(){out.disabled=index===widths.length-1;into.disabled=index===0;scale.querySelector('span').style.width='100%';scale.style.width=(30.48/widths[index]*100)+'%'}
- function reset(){generation++;stopImage();cancelLayer();position=null;view=null;ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;clearAerial();setState('waiting','Preparing aerial…');status.textContent='North-up · approximate location';scene.hidden=true}
+ function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=true;scale.hidden=next!=='ready';layer.disabled=next!=='ready';retry.hidden=next!=='unavailable'}
+ function controls(){out.disabled=index===widths.length-1;into.disabled=index===0;scale.querySelector('span').style.width='100%';const ground=(view.xmax-view.xmin)*Math.cos(position[1]*rad);scale.style.width=(30.48/ground*100)+'%'}
+ function reset(){generation++;stopImage();cancelLayer();position=null;view=null;parcelRings=null;parcelSource=null;parcelGroup?.replaceChildren();if(parcelLabel)parcelLabel.textContent='Looking up parcel';ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;clearAerial();setState('waiting','Preparing aerial…');status.textContent=mapNote();scene.hidden=true}
  async function flood(){
   cancelLayer();if(!floodOn||!view||!ready)return;
   const mine=layerGeneration,search=generation,box=view,ctrl=new AbortController();layerAbort=ctrl;
@@ -45,8 +58,8 @@ function init(){
   finally{clearTimeout(timer)}
  }
  function show(){
-  if(!position)return;const mine=++generation;stopImage();cancelLayer();clearAerial();ready=false;view=extent(position[0],position[1],index);const box=view;
-  scene.hidden=false;controls();setState('loading','Loading aerial…');status.textContent='North-up · approximate location';
+  if(!position)return;const mine=++generation;stopImage();cancelLayer();clearAerial();ready=false;view=parcelView();drawParcel();const box=view;
+  scene.hidden=false;controls();setState('loading','Loading aerial…');status.textContent=mapNote();
   // Export requests can take more than 6 seconds on a healthy source. Keep the first request alive,
   // hedge once against the equivalent Esri hostname, and accept only a correctly sized response.
   const token=attemptGeneration;let launched=0,failed=0;
@@ -63,17 +76,24 @@ function init(){
     else if(failed===2){setState('unavailable','Aerial unavailable');status.textContent='Open map or retry.';ready=false}
    };
    image.onload=()=>{if(!current())return;if(image.naturalWidth!==W||image.naturalHeight!==H){fail();return}
-    stopImage(image);image.id='property-aerial';image.hidden=false;image.classList.remove('pending-aerial');aerial=image;ready=true;setState('ready');status.textContent='North-up · approximate location';if(floodOn)void flood()};
+    stopImage(image);image.id='property-aerial';image.hidden=false;image.classList.remove('pending-aerial');aerial=image;ready=true;setState('ready');status.textContent=mapNote();if(floodOn)void flood()};
    image.onerror=fail;req.timer=setTimeout(fail,22000);image.src=mapURL(box,endpoint);
   }
   attempt(MAP);hedgeTimer=setTimeout(()=>{if(mine===generation&&token===attemptGeneration&&!ready&&launched===1){setState('loading','Loading aerial…');status.textContent='Imagery taking longer.';attempt(ALT_MAP)}},6500);
  }
+ function setParcel(rings,source){
+  if(!position||!Array.isArray(rings)||!rings.length||rings.length>50||rings.some(r=>!Array.isArray(r)||r.length<4||r.length>15000||!r.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))||r[0][0]!==r.at(-1)[0]||r[0][1]!==r.at(-1)[1]))return false;
+  const all=rings.flat();if(all.length>20000)return false;const [x,y]=xy(...position);if(!all.some(p=>Math.hypot(p[0]-x,p[1]-y)<1500))return false;
+  parcelRings=rings;parcelSource=source;index=1;if(parcelLabel)parcelLabel.textContent=source;show();return true;
+ }
+ function noParcel(msg){if(parcelLabel&&!parcelRings)parcelLabel.textContent=msg||'Parcel not verified'}
+ function snapshot(){return parcelRings?{rings:parcelRings,source:parcelSource}:null}
  function start(lon,lat){reset();if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>85)return;position=[lon,lat];index=1;show()}
  retry.addEventListener('click',()=>{if(position&&!ready&&frame.dataset.state==='unavailable')show()});
  out.addEventListener('click',()=>{if(index<widths.length-1){index++;show()}});
  into.addEventListener('click',()=>{if(index>0){index--;show()}});
- layer.addEventListener('click',()=>{if(!ready)return;floodOn=!floodOn;layer.setAttribute('aria-pressed',String(floodOn));if(floodOn)void flood();else{cancelLayer();status.textContent='North-up · approximate location'}});
- return {start,reset};
+ layer.addEventListener('click',()=>{if(!ready)return;floodOn=!floodOn;layer.setAttribute('aria-pressed',String(floodOn));if(floodOn)void flood();else{cancelLayer();status.textContent=mapNote()}});
+ return {start,reset,setParcel,noParcel,snapshot};
 }
 window.HomePropertyMap={init,extent,mapURL,points};
 })();
