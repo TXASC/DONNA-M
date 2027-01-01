@@ -1,0 +1,60 @@
+/* Immersive-page navigation: live scene behind a single frosted pane.
+   Only opted-in cinematic / visual journey pages use these overrides. */
+html body.cinematic-glass{--glass-nav-h:var(--site-nav-height,var(--navH,72px))}
+html body.cinematic-glass > header.nav{
+ position:sticky;top:0;z-index:40;
+ background:#182c32e8;border:0;border-bottom:1px solid #ffffff36;
+ box-shadow:0 7px 24px #09191f24;
+}
+@supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+ html body.cinematic-glass > header.nav{
+  background:linear-gradient(105deg,rgba(18,32,34,.64),rgba(18,32,34,.69));
+  backdrop-filter:blur(20px) saturate(130%);
+  -webkit-backdrop-filter:blur(20px) saturate(130%);
+ }
+}
+html body.cinematic-glass > header.nav .brand,
+html body.cinematic-glass > header.nav .brand span,
+html body.cinematic-glass > header.nav .navlinks>a:not(.btn),
+html body.cinematic-glass > header.nav .menu{color:#fffaf2;text-shadow:0 1px 3px #0817167a}
+html body.cinematic-glass > header.nav a:focus-visible,
+html body.cinematic-glass > header.nav .menu:focus-visible{outline:2px solid #f3cb9c;outline-offset:4px}
+/* A pinned scene extends behind the sticky header, not below a solid strip.
+   The stage remains one viewport, and measurement still uses one scroll coordinate. */
+html body.cinematic-glass main:has(> .cinema [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable)){
+ margin-top:calc(-1 * var(--glass-nav-h));
+}
+html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-stage{
+ top:0;height:100vh;height:100svh;min-height:0;
+}
+html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-viewport{
+ height:100%;min-height:0;
+}
+html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-viewport>.cinema-top{
+ margin-top:calc(var(--glass-nav-h) + 20px);
+}
+html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-viewport>.scene-render-label{
+ margin-top:calc(var(--glass-nav-h) + 72px);
+}
+@media(max-width:1190px){
+ html body.cinematic-glass > header.nav .navlinks{background:#172b31f7}
+ @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+  html body.cinematic-glass > header.nav .navlinks.open{background:#142a30e8;backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%)}
+ }
+}
+@media(max-width:700px){
+ html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-viewport>.cinema-top{
+  margin-top:calc(var(--glass-nav-h) + 13px);
+ }
+ html body.cinematic-glass [data-video-walk]:not(.cinema-reduced):not(.film-unavailable):not(.world-film-unavailable) .cinema-viewport>.scene-render-label{
+  margin-top:calc(var(--glass-nav-h) + 63px);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html body.cinematic-glass main:has(> .cinema [data-video-walk]:not(.cinema-motion-on)){margin-top:0}
+ html body.cinematic-glass [data-video-walk]:not(.cinema-motion-on) .cinema-stage{top:auto;height:auto;min-height:650px}
+ html body.cinematic-glass [data-video-walk]:not(.cinema-motion-on) .cinema-viewport{height:auto;min-height:650px}
+ html body.cinematic-glass [data-video-walk]:not(.cinema-motion-on) .cinema-viewport>.cinema-top{margin-top:20px}
+ html body.cinematic-glass [data-video-walk]:not(.cinema-motion-on) .cinema-viewport>.scene-render-label{margin-top:72px}
+}
+@media print{html body.cinematic-glass main{margin-top:0}html body.cinematic-glass header.nav{display:none!important}}
