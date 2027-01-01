@@ -17,7 +17,7 @@ function init(){
  const scene=q('#hc-scene'),frame=q('#property-map-frame'),reticle=q('#map-reticle'),scale=q('#map-scale'),loading=q('#map-loading'),layer=q('#map-flood-toggle'),status=q('#map-layer-status'),geometry=q('#property-flood-geometry'),out=q('#map-zoom-out'),into=q('#map-zoom-in'),template=q('#property-aerial-template'),retry=q('#map-retry');
  if(!scene||!frame||!layer||!geometry||!template||!retry)return null;
  let aerial=null,position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,imageRequests=new Set(),hedgeTimer=null,attemptGeneration=0,floodOn=false,ready=false,view=null;
- const stopImage=(winner=null)=>{attemptGeneration++;clearTimeout(hedgeTimer);for(const req of imageRequests){clearTimeout(req.timer);req.image.onload=null;req.image.onerror=null;if(req.image!==winner)req.image.removeAttribute('src')}imageRequests.clear()};
+ const stopImage=(winner=null)=>{attemptGeneration++;clearTimeout(hedgeTimer);for(const req of imageRequests){clearTimeout(req.timer);req.image.onload=null;req.image.onerror=null;if(req.image!==winner){req.image.removeAttribute('src');req.image.remove()}}imageRequests.clear()};
  const clearAerial=()=>{if(aerial){aerial.remove();aerial=null}};
  const cancelLayer=()=>{layerGeneration++;if(layerAbort){layerAbort.abort();layerAbort=null}geometry.replaceChildren()};
  function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=next!=='ready';scale.hidden=next!=='ready';layer.disabled=next!=='ready';retry.hidden=next!=='unavailable'}
@@ -53,14 +53,17 @@ function init(){
   function attempt(endpoint){
    if(mine!==generation||token!==attemptGeneration||ready||launched>=2)return;
    launched++;
-   const image=template.content.firstElementChild.cloneNode(true),req={image,timer:null};imageRequests.add(req);
+   // Create in the active document, attach while hidden, then request the image.
+   // Cloning directly inside an inert template can leave ownerDocument=about:blank and never load.
+   const image=document.createElement('img');image.alt='North-up aerial imagery around the matched address';image.width=W;image.height=H;image.referrerPolicy='no-referrer';image.decoding='async';image.hidden=true;image.className='pending-aerial';
+   const req={image,timer:null};imageRequests.add(req);template.after(image);
    const current=()=>mine===generation&&token===attemptGeneration&&!ready&&imageRequests.has(req);
-   const fail=()=>{if(!current())return;clearTimeout(req.timer);imageRequests.delete(req);image.onload=null;image.onerror=null;image.removeAttribute('src');failed++;
+   const fail=()=>{if(!current())return;clearTimeout(req.timer);imageRequests.delete(req);image.onload=null;image.onerror=null;image.removeAttribute('src');image.remove();failed++;
     if(launched===1){clearTimeout(hedgeTimer);setState('loading','Loading aerial…');status.textContent='Trying imagery mirror.';attempt(ALT_MAP)}
     else if(failed===2){setState('unavailable','Aerial unavailable');status.textContent='Open map or retry.';ready=false}
    };
    image.onload=()=>{if(!current())return;if(image.naturalWidth!==W||image.naturalHeight!==H){fail();return}
-    stopImage(image);image.id='property-aerial';image.hidden=false;template.after(image);aerial=image;ready=true;setState('ready');status.textContent='North-up · approximate location';if(floodOn)void flood()};
+    stopImage(image);image.id='property-aerial';image.hidden=false;image.classList.remove('pending-aerial');aerial=image;ready=true;setState('ready');status.textContent='North-up · approximate location';if(floodOn)void flood()};
    image.onerror=fail;req.timer=setTimeout(fail,22000);image.src=mapURL(box,endpoint);
   }
   attempt(MAP);hedgeTimer=setTimeout(()=>{if(mine===generation&&token===attemptGeneration&&!ready&&launched===1){setState('loading','Loading aerial…');status.textContent='Imagery taking longer.';attempt(ALT_MAP)}},6500);
