@@ -4,22 +4,25 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=x=>Math.max(0,Math.min(1,x));
-const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+// Piecewise monotone, camera-motion-weighted timeline. No internal scroll holds.
 const motion=new URLSearchParams(location.search).get('motion');
 const touch=matchMedia('(max-width: 700px), (pointer: coarse)').matches||motion==='frames'||motion==='portrait';
 const reducedPreference=matchMedia('(prefers-reduced-motion: reduce)');
-function mapping(p,stops){const x=clamp(p)*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x)),u=x-i,b=ease((u-.24)/.52);return{time:stops[i].time+(stops[i+1].time-stops[i].time)*b,index:b>=.5?i+1:i,from:i,fraction:b,travelling:b>.004&&b<.996}}
+function interp(value,curve,from,to){let lo=0,hi=curve.length-1;if(value<=curve[0][from])return curve[0][to];if(value>=curve[hi][from])return curve[hi][to];while(hi-lo>1){const mid=(lo+hi)>>1;if(curve[mid][from]<=value)lo=mid;else hi=mid}const a=curve[lo],b=curve[hi],u=(value-a[from])/(b[from]-a[from]);return a[to]+(b[to]-a[to])*u}
+function routeCurve(cfg,stops){const c=cfg.motionCurve;if(Array.isArray(c)&&c.length>=2&&c[0][0]===0&&c[c.length-1][0]===1&&Math.abs(c[0][1]-stops[0].time)<.01&&Math.abs(c[c.length-1][1]-stops[stops.length-1].time)<.01&&c.every((p,i)=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&(!i||(p[0]>c[i-1][0]&&p[1]>c[i-1][1]))))return c;return [[0,stops[0].time],[1,stops[stops.length-1].time]]}
+function mapping(p,stops,curve){let time=interp(clamp(p),curve,0,1);let i=0;while(i<stops.length-2&&time>stops[i+1].time)i++;const b=clamp((time-stops[i].time)/(stops[i+1].time-stops[i].time)),index=b>=.5?i+1:i;const exact=Math.abs(clamp(p)-interp(stops[index].time,curve,1,0))<1e-7;if(exact)time=stops[index].time;return{time,index,from:i,fraction:b,travelling:!exact}}
 function install(track){
  const stage=$('.cinema-stage',track);if(!stage)return;
  const video=$('.walk-film',stage),copy=$('.cinema-copy',stage),viewport=$('.cinema-viewport',stage),poster=$('.walk-poster',stage),status=$('[data-film-status]',stage);
  if(!video||!copy||!viewport)return;let cfg;try{cfg=JSON.parse($('script[type="application/json"]',track).textContent)}catch{return}
  const stops=cfg.stops;if(!Array.isArray(stops)||stops.length<2||stops.some((s,i)=>!Number.isFinite(s.time)||(i&&s.time<stops[i-1].time)))return;
+ const curve=routeCurve(cfg,stops),closingTime=Math.min(stops[stops.length-1].time,Math.max(stops[stops.length-2].time,Number(cfg.closingTime)||stops[stops.length-1].time));
  const strict=track.hasAttribute('data-world-journey');
  const portrait=!!cfg.mobileAtlas&&(motion==='portrait'||(touch&&matchMedia('(orientation: portrait)').matches));
  if(portrait)stage.dataset.portrait='true';
  const source=video.dataset.filmSrc||video.getAttribute('src'),credit='Photo-referenced illustration';
  const nav=$$('.chapter-nav button',stage),title=$('.step-title',stage),intro=$('.step-intro',stage),tip=$('.step-tip',stage),action=$('.step-action',stage),initial=$('[data-home-initial]',stage),secondary=$('[data-home-secondary]',stage),bar=$('.cinema-progress i',stage);
- let reduced=reducedPreference.matches,progress=0,displayProgress=0,lastDraw=0,directJump=false,idx=-1,active=false,started=false,mode=portrait||motion==='frames'?'frames':'video',ready=false,failed=false,raf=0,lastTarget=0,direction=1,desiredTime=stops[0].time,frameRenderer=null,metadataTimer=0,nativePainted=false;
+ let reduced=reducedPreference.matches,progress=0,displayProgress=0,lastDraw=0,directJump=false,jumpLock=null,idx=-1,active=false,started=false,mode=portrait||motion==='frames'?'frames':'video',ready=false,failed=false,raf=0,lastTarget=0,direction=1,desiredTime=stops[0].time,frameRenderer=null,metadataTimer=0,nativePainted=false;
  track.style.setProperty('--scene-count',stops.length);stage.dataset.renderer='poster';stage.dataset.progress='0';
  video.preload='none';video.muted=true;video.pause();
  let desktopHold=null,desktopHoldLoaded=false;
@@ -38,7 +41,7 @@ function install(track){
  };
  function select(i){if(i===idx)return;idx=i;stage.dataset.scene=String(i);nav.forEach((b,n)=>{if(n===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});const s=stops[i];if(title&&s.title)title.textContent=s.title;if(intro&&s.text)intro.textContent=s.text;if(tip)tip.textContent=s.tip||'';if(action){if(strict)action.hidden=!s.action;if(s.action){action.textContent=s.action;action.href=s.href}}if(initial)initial.hidden=i!==0;if(secondary)secondary.hidden=i===0;}
  function geometry(){const r=track.getBoundingClientRect(),sr=stage.getBoundingClientRect(),top=parseFloat(getComputedStyle(stage).top);return {r,top:Number.isFinite(top)?top:0,travel:Math.max(1,r.height-sr.height)}}
- function measure(){const g=geometry();const vh=window.visualViewport?.height||innerHeight;active=g.r.top<vh+50&&g.r.bottom>0;if(reduced||focusInput())return;const next=clamp((g.top-g.r.top)/g.travel);if(Math.abs(next-progress)>0.0005)direction=next>progress?1:-1;progress=next}
+ function measure(){const g=geometry();const vh=window.visualViewport?.height||innerHeight;active=g.r.top<vh+50&&g.r.bottom>0;if(reduced||focusInput())return;let next=clamp((g.top-g.r.top)/g.travel);if(jumpLock){if(Math.abs(window.scrollY-jumpLock.y)<=2)next=jumpLock.p;else jumpLock=null}if(Math.abs(next-progress)>0.0001)direction=next>progress?1:-1;progress=next}
  function show(kind){clearTimeout(metadataTimer);ready=true;stage.classList.add('film-ready');stage.dataset.renderer=kind;note(credit)}
  function fallback(message='Film unavailable'){clearTimeout(metadataTimer);failed=true;ready=false;stage.dataset.renderer='film-fallback';note(message+' · '+credit);stage.classList.remove('film-ready','frames-ready');copy.classList.remove('camera-moving');video.hidden=true;if(poster)poster.hidden=false;if(frameRenderer)frameRenderer.canvas.hidden=true;if(nativeCanvas)nativeCanvas.hidden=true;stage.classList.remove('native-canvas-ready');if(strict){track.classList.add('world-film-unavailable');copy.classList.remove('world-pending');select(0)}request()}
  let nativeCanvas=null,nativeContext=null,nativeDrawnTime=-1,lastSeekAt=-Infinity;
@@ -111,9 +114,10 @@ function install(track){
    function trim(center){while(sheets.size>maxSheets){const far=[...sheets.keys()].filter(k=>k!==center).sort((a,b)=>Math.abs(b-center)-Math.abs(a-center))[0];if(far===undefined)break;sheets.delete(far)}}
    function fetchSheet(i){
     if(i<0||i>=m.sheets.length||sheets.has(i)||pending.has(i)||pending.size>=2||(failures.get(i)||0)>=2)return;
-    const token=++serial;pending.set(i,token);const item=m.sheets[i],image=new Image();image.decoding='async';
-    const complete=ok=>{if(pending.get(i)!==token)return;clearTimeout(timeout);pending.delete(i);if(ok){sheets.set(i,image);trim(need)}else failures.set(i,(failures.get(i)||0)+1);request()};
+    const token=++serial;const item=m.sheets[i],image=new Image();image.decoding='async';
+    const complete=ok=>{if(pending.get(i)?.token!==token)return;clearTimeout(timeout);pending.delete(i);if(ok){sheets.set(i,image);trim(need)}else failures.set(i,(failures.get(i)||0)+1);request()};
     const timeout=setTimeout(()=>{image.onload=image.onerror=null;try{image.src=''}catch{}complete(false)},12000);
+    pending.set(i,{token,image,timeout});
     image.onload=()=>complete(image.naturalWidth===m.frameWidth*m.columns&&image.naturalHeight===m.frameHeight*m.rows);image.onerror=()=>complete(false);image.src=new URL(item.file,atlasURL).href;
    }
    function sheetIndex(frame){return m.sheets.findIndex(sh=>frame>=sh.first&&frame<sh.first+sh.count)}
@@ -123,9 +127,9 @@ function install(track){
     while(hi-lo>1){const mid=(lo+hi)>>1;if(a[mid]<=time)lo=mid;else hi=mid}
     return time-a[lo]<=a[hi]-time?lo:hi;
    }
-   function reveal(n,kind){lastFrame=n;lastKind=kind;stage.dataset.frame=String(n);stage.dataset.frameKind=kind;stage.classList.add('frames-ready');if(!ready)show(portrait?'portrait-frame-scrub':'mobile-frame-scrub')}
+   function reveal(n,kind){lastFrame=n;lastKind=kind;stage.dataset.frame=String(n);stage.dataset.frameKind=kind;stage.dataset.presentedTime=(authored?m.frameTimes[n]:n/m.fps).toFixed(3);stage.classList.add('frames-ready');if(!ready)show(portrait?'portrait-frame-scrub':'mobile-frame-scrub')}
    frameRenderer={canvas,paint(time,dir,exactStop){
-    const hold=authored&&Number.isInteger(exactStop)?m.holds.find(h=>h.stop===exactStop):null,n=hold?hold.frame:nearestFrame(time),si=sheetIndex(n);if(si<0)return false;need=si;trim(si);
+    const hold=authored&&Number.isInteger(exactStop)?m.holds.find(h=>h.stop===exactStop):null,n=hold?hold.frame:nearestFrame(time),si=sheetIndex(n);if(si<0)return false;need=si;trim(si);for(const [k,job] of pending){if(Math.abs(k-si)>3){pending.delete(k);clearTimeout(job.timeout);job.image.onload=job.image.onerror=null;try{job.image.src=''}catch{}}}
     neededHold=hold?holdURL(hold.file):null;
     if(hold){const im=holdCache.get(neededHold);if(im){if(lastFrame!==n||lastKind!=='hold'){try{context.drawImage(im,0,0,m.frameWidth,m.frameHeight,0,0,m.frameWidth,m.frameHeight);reveal(n,'hold')}catch{return false}}note(credit);return true}requestHold(neededHold)}
     if(!sheets.has(si)){if((failures.get(si)||0)>=2){note('Scene unavailable · '+credit);return false}fetchSheet(si);note('Loading scene · '+credit);return false}
@@ -142,28 +146,28 @@ function install(track){
  function draw(now){raf=0;measure();if(focusInput())return;
   const dt=lastDraw?Math.min(50,Math.max(12,now-lastDraw)):16;lastDraw=now;
   const difference=progress-displayProgress;
-  if(reduced||directJump||Math.abs(difference)<.0011){displayProgress=progress;directJump=false}
-  else {displayProgress+=difference*(1-Math.exp(-dt/85));if(active)request()}
-  const s=mapping(displayProgress,stops);
-  let i=reduced?Math.round(progress*(stops.length-1)):s.index;
+  if(reduced||directJump||Math.abs(difference)<.00012){displayProgress=progress;directJump=false}
+  else {displayProgress+=difference*(1-Math.exp(-dt/45));if(active)request()}
+  const s=mapping(displayProgress,stops,curve);
+  let i=s.index;
   // Prevent copy flicker when small reverse wheel movements sit on a transition boundary.
   if(!reduced&&s.travelling){if(idx===s.from)i=s.from+(s.fraction>=.59?1:0);else if(idx===s.from+1)i=s.from+(s.fraction>.41?1:0)}
   desiredTime=reduced?stops[i].time:s.time;
   // The scroll coordinate is the source of truth, even while a media request is pending.
   if(!strict)select(i);if(bar)bar.style.width=(displayProgress*100)+'%';stage.dataset.progress=String(displayProgress.toFixed(4));
-  if(!started&&!failed&&active&&progress>.002)start();
+  if(!started&&!failed&&active&&progress>.0005)start();
   if(!active&&!reduced){copy.classList.remove('camera-moving');return}
   let painted=false;
   if(!failed&&started){if(mode==='frames'&&frameRenderer)painted=frameRenderer.paint(desiredTime,direction,(reduced||!s.travelling)?i:null);else if(mode==='video')painted=paintNative()}
   if(started&&!failed&&!painted&&mode==='video'&&ready)note('Loading scene · '+credit);else if(painted)note(credit);
-  if(strict){const atOpening=progress<.002&&!started&&!failed;const hold=painted&&(reduced||!s.travelling);if(mode==='video'&&nativeDrawnTime>=0)select(sceneAtTime(nativeDrawnTime,idx));else if(painted)select(i);if(atOpening||failed)select(0);copy.classList.toggle('world-pending',!atOpening&&!failed&&!painted&&idx<0);if(action&&(!hold||i!==stops.length-1))action.hidden=true;else if(action&&hold&&i===stops.length-1&&stops[i].action)action.hidden=false;}
-  if(desktopHold)desktopHold.hidden=!(desktopHoldLoaded&&painted&&!s.travelling&&i===stops.length-1);
+  if(strict){const atOpening=progress<.0005&&!started&&!failed;const presented=Number(stage.dataset.presentedTime);if(Number.isFinite(presented)&&!failed){select(presented>=closingTime?stops.length-1:Math.min(stops.length-2,sceneAtTime(presented,idx)))}else if(painted)select(i);if(atOpening||failed)select(0);copy.classList.toggle('world-pending',!atOpening&&!failed&&!painted&&idx<0);if(action)action.hidden=!(Number.isFinite(presented)&&presented>=closingTime&&idx===stops.length-1&&!failed);}
+  if(desktopHold)desktopHold.hidden=!(desktopHoldLoaded&&painted&&Math.abs(s.time-stops[stops.length-1].time)<.025);
   copy.classList.toggle('camera-moving',!!(painted&&ready&&!reduced&&!focusOwned()&&s.travelling));
  }
  function request(){if(!raf)raf=requestAnimationFrame(draw)}
- function jump(i){const p=i/(stops.length-1);progress=p;displayProgress=p;directJump=true;if(!strict)select(i);if(bar)bar.style.width=(p*100)+'%';stage.dataset.progress=String(p.toFixed(4));active=true;
+ function jump(i){const p=interp(stops[i].time,curve,1,0);progress=p;displayProgress=p;directJump=true;if(!strict)select(i);if(bar)bar.style.width=(p*100)+'%';stage.dataset.progress=String(p.toFixed(4));active=true;
   if(reduced){if(i>0)start();request();return}
-  const g=geometry(),destination=Math.max(0,window.scrollY+g.r.top-g.top+g.travel*p);try{window.scrollTo({top:destination,behavior:'instant'})}catch{window.scrollTo(0,destination)}if(i>0)start();request()
+  const g=geometry(),destination=Math.max(0,window.scrollY+g.r.top-g.top+g.travel*p);jumpLock={p,y:destination};try{window.scrollTo({top:destination,behavior:'instant'})}catch{window.scrollTo(0,destination)}if(i>0)start();request()
  }
  nav.forEach((b,i)=>b.addEventListener('click',()=>jump(i)));select(0);note(credit);
  if(reduced){track.classList.add('cinema-reduced');const toggle=document.createElement('button');toggle.type='button';toggle.className='cinema-motion-choice';toggle.textContent='Enable scroll film';toggle.addEventListener('click',()=>{reduced=false;track.classList.remove('cinema-reduced');track.classList.add('cinema-motion-on');toggle.remove();request()});$('.cinema-top',stage)?.append(toggle)}

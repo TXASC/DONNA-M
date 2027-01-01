@@ -98,3 +98,15 @@
 .area-guide-links a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 .area-answer-guide .fine{line-height:1.5;margin-top:20px}
 @media(max-width:700px){.area-answer-list{grid-template-columns:1fr;gap:0}.area-answer-list .answer-block{padding:18px 0}.area-guide-summary{font-size:18px}.area-answer-guide .guide-byline{margin-bottom:20px}}
+
+/* V3: make the scroll itself the journey. A short, continuous, motion-weighted rail. */
+.world-cinema .audition-track{height:calc(100svh + 310svh);min-height:0}
+.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(86px,10vh,112px)}
+.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(38px,5vw,70px);margin-bottom:12px}
+.world-cinema .audition-track .cinema-copy .step-intro{min-height:3em;max-width:43ch;font-size:clamp(16px,1.5vw,20px);margin-bottom:12px}
+.world-cinema .audition-track .cinema-copy .step-insight{min-height:2.65em;max-width:46ch;margin-bottom:8px}
+.world-cinema .audition-track .cinema-progress i{transition:none}
+@media(max-width:700px){.world-cinema .audition-track{height:calc(100svh + 260svh);min-height:0}.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(140px,18vh,165px)}.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(34px,8.1vw,45px)}.world-cinema .audition-track .cinema-copy .step-intro{min-height:3.9em;font-size:15px;line-height:1.42}.world-cinema .audition-track .cinema-copy .step-insight{min-height:2.85em;font-size:13.7px}}
+@media(max-width:700px) and (max-height:700px){.world-cinema .audition-track .cinema-copy{padding-bottom:125px}.world-cinema .audition-track .cinema-copy .step-intro,.world-cinema .audition-track .cinema-copy .step-insight{min-height:0}.world-cinema .audition-track .cinema-copy .step-title{font-size:31px}}
+.world-cinema .audition-track.world-film-unavailable{height:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){.world-cinema .audition-track:not(.cinema-motion-on){height:auto;min-height:0}}
