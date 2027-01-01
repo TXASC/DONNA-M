@@ -37,7 +37,7 @@ let generation=0, controller=null;
 const scene=$('#hc-scene');let flat=false,view=null,mark=null,house=null,at=null;
 if(scene&&L){house=L.porch($('.fly-porch',scene),['Your street','County record','Flood map'])}
 async function curtain(){
- if(!scene)return;scene.hidden=false;scene.classList.remove('landed','still');scene.scrollIntoView({behavior:L.calm?'auto':'smooth',block:'start'});house.reset();house.say('Finding your street');at=null;
+ if(!scene)return;scene.hidden=false;scene.classList.remove('landed','still','flat');scene.scrollIntoView({behavior:L.calm?'auto':'smooth',block:'start'});house.reset();house.say('Finding your street');at=null;
  $('.fly-photo',scene)?.remove();if(flat)return;
  if(view){F.dusk(view.map);mark?.remove();mark=null;return}
  try{view=await F.make($('.fly-map',scene),{interactive:true});if(at)arrive(...at)}catch{flat=true;if(at)arrive(...at)}

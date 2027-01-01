@@ -11,7 +11,7 @@ SITE=sys.argv[sys.argv.index('--site')+1].rstrip('/') if '--site' in sys.argv el
 BROKER=''   # broker's licensed or registered name, exactly as TREC lists it
 IABS=''     # path to the broker's completed Information About Brokerage Services PDF
 if SITE and not (BROKER and IABS): sys.exit('Add BROKER and IABS before a launch build. Texas requires both.')
-V='20270102'; e=html.escape
+V='20270103'; e=html.escape
 DESC={'':'Free property tax break check for Dallas-area homes. See whether the county shows a homestead exemption, then plan your next move with Mallory Adams.',
 'home-check/':'Type a Dallas-area address and see what the county has on file: homestead exemption, appraised value, year built and flood zone. Free, no sign-up.',
 'my-home/':'Keep your home’s maintenance, equipment and service history in one place, stored on your own device.',
@@ -85,7 +85,7 @@ def hub():
             p=D.P[s];img=p.get('imgsrc') or (f'atlas/{p["img"]}.webp' if p.get('img') else '')
             src=f'../assets/{img}' if img else aerial(p['stops'][0]['lat'],p['stops'][0]['lon'],380,240,.0035)
             alt=('Illustration inspired by ' if img else 'Aerial view of ')+p['short']
-            arts+=f'<article class="atlas-row" data-place="{s}" data-search="{e(p["name"]+" "+p["area"]+" "+p["county"]+" "+t+" "+p["line"]+" "+" ".join(x["name"] for x in p["stops"]))} trails parks restaurants"><a class="atlas-thumb" href="{s}/" tabindex="-1" aria-hidden="true"><img src="{src}" alt="{e(alt)}" loading="lazy" decoding="async"></a><div class="atlas-rowinfo"><h3><a href="{s}/">{e(p["name"])}</a></h3><p>{e(p["line"])}</p><span class="atlas-meta">{e(p["area"])}, {p["county"]}</span></div><button type="button" hidden class="atlas-save" data-save="{s}" data-name="{e(p["name"])}" aria-pressed="false">{SAVE}</button></article>'
+            arts+=f'<article class="atlas-row" data-place="{s}" data-search="{e(p["name"]+" "+p["area"]+" "+p["county"]+" "+t+" "+p["line"]+" "+" ".join(x["name"] for x in p["stops"]))} trails parks restaurants"><a class="atlas-thumb" href="{s}/" tabindex="-1" aria-hidden="true"><img src="{src}" alt="{e(alt)}" loading="lazy" decoding="async"></a><div class="atlas-rowinfo"><h3><a href="{s}/">{e(p["name"])}</a></h3><p>{e(p["line"])}</p><span class="atlas-meta">{e(p["area"]+("" if "County" in p["area"] else ", "+p["county"]))}</span></div><button type="button" hidden class="atlas-save" data-save="{s}" data-name="{e(p["name"])}" aria-pressed="false">{SAVE}</button></article>'
         rows+=f'<section class="atlas-group" data-group="{g}"><div class="atlas-group-intro"><h2>{t}</h2><p>{sub}</p></div><div class="atlas-routes">{arts}</div></section>'
     arr=[dict(slug=s,name=p['name'],lat=p['lat'],lon=p['lon']) for s,p in D.P.items()]
     wins=''.join(f'<li><a href="{s}/" data-window="{s}">{e(p["short"][0].upper()+p["short"][1:])}<span class="sr"></span></a></li>' for s,p in D.P.items())

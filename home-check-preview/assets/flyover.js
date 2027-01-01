@@ -65,6 +65,6 @@ $$('[data-fly-all-areas]').forEach(async stage=>{
  try{load().then(()=>p.lit(0));const wide=innerWidth>800,{gl,map}=await make($('.fly-map',stage),{credit:wide?'bottom-right':'top-left'});p.lit(1);stage.classList.add('flying');
   const box=[[-97.2,32.70],[-96.36,33.37]];map.fitBounds(box,{padding:wide?{top:60,bottom:60,left:Math.min(560,innerWidth*.42),right:60}:{top:40,bottom:230,left:30,right:30},duration:calm?0:2600});bright(map,2400);
   const lit=window.Lights.lit();list.forEach(a=>{const e=pin(gl,map,[a.lon,a.lat],a.name,lit.has(a.slug)?'seen small':'small','a');e.href=a.slug+'/'});p.lit(2);p.say('Lights on');stage.classList.add('landed');
- }catch{stage.classList.add('still');p.say('')}
+ }catch{stage.classList.add('still');p.say('');const t=$('.line',stage);if(t)t.textContent='Twenty-two places across North Texas. Pick one below and take a look from above.'}
 });
 })();
