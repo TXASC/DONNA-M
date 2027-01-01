@@ -36,7 +36,7 @@ let generation=0, controller=null;
 /* Render public aerial at the matched point, without moving the page or tilting imagery. */
 const propertyMap=window.HomePropertyMap?.init();
 function arrive(lon,lat){propertyMap?.start(lon,lat)}
-function offstage(){propertyMap?.reset()}
+function offstage(){propertyMap?.reset();window.ResidentialBrief?.reset()}
 /* ---------- the verdict: say what it means and what to do next ---------- */
 const verdict=$('#verdict');let current=null;
 const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -126,6 +126,29 @@ const neat=a=>a.split(',').map((x,i)=>{x=x.trim();return i===2?x:x.toLowerCase()
 const WORDS=[['COUNTY ROAD','CO RD','CR'],['FARM TO MARKET ROAD','FARM TO MARKET','FM RD','FM'],['STATE HIGHWAY','STATE HWY','ST HWY','SH'],['TRL','TRAIL'],['PKWY','PARKWAY'],['BLVD','BOULEVARD'],['AVE','AVENUE'],['CIR','CIRCLE'],['CT','COURT'],['DR','DRIVE'],['LN','LANE'],['PL','PLACE'],['RD','ROAD'],['ST','STREET'],['TER','TERRACE'],['XING','CROSSING'],['CV','COVE'],['PT','POINT'],['HOLW','HOLLOW'],['RDG','RIDGE'],['VW','VIEW'],['SQ','SQUARE'],['HWY','HIGHWAY'],['BND','BEND'],['LOOP','LP']];
 function spellings(street){const s=norm(street),all=new Set([s]);WORDS.forEach((g,i)=>g.forEach(w=>{const re=i<3?new RegExp('(^\\d+ (?:[NSEW] )?)'+w+'(?= )'):new RegExp(' '+w+'(?=$| [NSEW]$)');if(re.test(s))g.forEach(v=>all.add(s.replace(re,(x,a)=>i<3?a+v:' '+v)))}));return [...all]}
 function safeMatch(m,street,city,zip){const a=norm(city),b=norm(m.addressComponents.city),z=norm(zip),target=norm(m.addressComponents.zip);return !!a&&!!b&&/^\d{5}(?:-?\d{4})?$/.test(z)&&/^\d{5}(?:-?\d{4})?$/.test(target)&&spellings(safeStreet(m)).includes(norm(street))&&a===b&&z.slice(0,5)===target.slice(0,5);}
+function nearBoundary(m,rings){
+ if(!Array.isArray(rings))return false;const x=m.coordinates.x*6378137*Math.PI/180,y=6378137*Math.log(Math.tan(Math.PI/4+m.coordinates.y*Math.PI/360));let inside=false,min=Infinity;
+ for(const ring of rings){if(!Array.isArray(ring)||ring.length<4)continue;for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+ const a=ring[j],b=ring[i];if(!a||!b||![...a.slice(0,2),...b.slice(0,2)].every(Number.isFinite))return false;const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));min=Math.min(min,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy));if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }}return inside||min*Math.cos(m.coordinates.y*Math.PI/180)<100;
+}
+async function boundary(m,id,county,signal,account=null){
+ const configs={
+  '48085':{url:'https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4/query',id:'PROP_ID',street:'situsConcatShort',city:'situsCity',zip:'situsZip',label:'Collin CAD'},
+  '48121':{url:'https://geo.dentoncad.com/arcgis/rest/services/LandRecords/Parcels_Appraisal/MapServer/1/query',id:'pid',street:'situs_street_address',city:'situsCity',zip:'situsZip',label:'Denton CAD',extra:' AND confidential=0'},
+  '48113':{url:'https://maps.dcad.org/prdwa/rest/services/Property/ParcelQuery/MapServer/4/query',id:'PARCELID',street:'SITEADDRESS',label:'Dallas CAD',noCity:true},
+  '48439':{url:'https://services5.arcgis.com/3ddLCBXe1bRt7mzj/arcgis/rest/services/Tarrant_County_Parcels_View/FeatureServer/0/query',id:'PIDN',street:'STREET_ADDRESS',city:'CITYNAME',zip:'Situs_ZipCode',label:'Tarrant parcel GIS'}
+ };const c=configs[county];if(!c){propertyMap?.noParcel('County not supported');return}
+ if((county==='48085'||county==='48121')&&!/^\d+$/.test(String(account))){propertyMap?.noParcel('Parcel not verified');return}
+ try{
+  const names=spellings(safeStreet(m)).map(quote).join(','),where=account!==null?c.id+' = '+account+(c.extra||''):'UPPER('+c.street+') IN ('+names+')'+(c.noCity?'': ' AND UPPER('+c.city+') = '+quote(norm(m.addressComponents.city)));
+  const j=await getJSON(c.url,{where,outFields:(c.noCity?[c.id,c.street,'UNIT','BUILDING']:[c.id,c.street,c.city,c.zip]).join(','),returnGeometry:'true',outSR:'3857',f:'json',resultRecordCount:'21'},signal);
+  if(id!==generation)return;
+  const rows=j.features?.filter(f=>f.attributes&&(c.noCity?spellings(safeStreet(m)).includes(norm(f.attributes[c.street]))&&!String(f.attributes.UNIT||'').trim()&&!String(f.attributes.BUILDING||'').trim()&&nearBoundary(m,f.geometry?.rings):safeMatch(m,f.attributes[c.street],f.attributes[c.city],f.attributes[c.zip]))&&String(f.attributes[c.id]||'').trim()&&(account===null||String(f.attributes[c.id])===String(account)))||[];
+  if(j.exceededTransferLimit||j.features?.length>=21||rows.length!==1||![3857,102100,102113].includes(j.spatialReference?.latestWkid||j.spatialReference?.wkid)||!propertyMap?.setParcel(rows[0].geometry?.rings,c.label)){propertyMap?.noParcel(rows.length>1?'Several parcel matches':'Parcel not verified');return}
+  window.ResidentialBrief?.setParcel(propertyMap.snapshot());
+ }catch{if(id===generation)propertyMap?.noParcel('Parcel source unavailable')}
+}
 const quote=s=>"'"+String(s).replaceAll("'","''")+"'";
 async function parcel(m,id,county,signal){
  if(!['48085','48121'].includes(county)){if(county==='48113')askDallas(m);else{const c=countyLinks[county]||['your county’s appraisal district',directory];askCounty(c[0],c[1],county==='48439'?'Direct record matching is unavailable. Confirm the property in Tarrant CAD.':'This county keeps its exemption records on its own site.')}return;}
@@ -151,8 +174,8 @@ async function parcel(m,id,county,signal){
     verified={id:r.pid,year:r.pYear,value:r.ownerAppraisedValue,built:r.imprvActualYearBuilt,hs,source,link:r.property_url};}
   }
   if(id!==generation)return;
-  if(!verified){const c=countyLinks[county];text('parcel-state',rows.length>1?'Several records':'No exact record');askCounty(c[0],c[1],rows.length>1?'More than one record shares this address.':'We found your street, but not an exact county record.');return;}
-  const v=verified;current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
+  if(!verified){propertyMap?.noParcel('Parcel not verified');const c=countyLinks[county];text('parcel-state',rows.length>1?'Several records':'No exact record');askCounty(c[0],c[1],rows.length>1?'More than one record shares this address.':'We found your street, but not an exact county record.');return;}
+  const v=verified;void boundary(m,id,county,signal,v.id);current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
   text('live-homestead',v.hs);text('live-homestead-context',v.year?'Tax year '+v.year:'Confirm with CAD');
   text('live-year',Number(v.built)>1800&&Number(v.built)<=new Date().getFullYear()?String(v.built):'Not recorded');
   text('live-account',String(v.id??'—'));text('live-record-date',v.date||'Live source query');
@@ -160,7 +183,7 @@ async function parcel(m,id,county,signal){
   $('#parcel-extra').hidden=false;
   // Only known official domain and a numeric ID can produce a deep property link.
   if(county==='48121'&&/^\d+$/.test(String(v.id))&&v.link==='https://denton.prodigycad.com/property-detail/'+v.id){$('#county-record').href=v.link;$('#county-record').textContent='Open CAD record';}
- }catch(e){if(id===generation){text('parcel-state','County not answering');const c=countyLinks[county];askCounty(c[0],c[1],'The county’s records are not answering right now.')}}
+ }catch(e){if(id===generation){propertyMap?.noParcel('Parcel source unavailable');text('parcel-state','County not answering');const c=countyLinks[county];askCounty(c[0],c[1],'The county’s records are not answering right now.')}}
 }
 const floodWords=z=>z.every(x=>x==='X')?'Point outside high-risk zones':z.some(x=>/^(A|V)/.test(x))?'FEMA high-risk zone':'Verify FEMA map';
 async function flood(m,id,signal){
@@ -176,12 +199,12 @@ function render(m,id){
  if(id!==generation)return;
  const county=m.geographies.Counties[0], links=countyLinks[county.GEOID]||['County directory',directory];
  status.textContent='Address matched';live.hidden=false;const shown=neat(m.matchedAddress);current={address:shown,county:county.NAME,fips:county.GEOID};carry('unknown');
- arrive(m.coordinates.x,m.coordinates.y);
+ arrive(m.coordinates.x,m.coordinates.y);window.ResidentialBrief?.start({lon:m.coordinates.x,lat:m.coordinates.y,address:shown,county:county.NAME});
  text('live-address',shown);text('live-county',county.NAME);text('live-flood','Checking…');text('flood-context','FEMA · approximate point');
  $('#county-record').href=links[1];$('#county-record').textContent=links[0]+' record';
  $('#map-record').href='https://www.openstreetmap.org/?mlat='+m.coordinates.y+'&mlon='+m.coordinates.x+'#map=17/'+m.coordinates.y+'/'+m.coordinates.x;
  parcelDefaults(county.GEOID);const signal=controller.signal;
- void flood(m,id,signal);void parcel(m,id,county.GEOID,signal);
+ void flood(m,id,signal);void parcel(m,id,county.GEOID,signal);if(!['48085','48121'].includes(county.GEOID))void boundary(m,id,county.GEOID,signal);
 }
 form.addEventListener('submit',e=>{e.preventDefault();void search(input.value.trim());});
 input.addEventListener('input',()=>{if(!live.hidden||!sample.hidden||go.disabled||!choose.hidden){fresh();busy(false);idle.hidden=false;status.textContent='Ready to search';}});
