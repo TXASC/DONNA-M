@@ -44,3 +44,11 @@
 
 [data-area-guide] .journey-frame [hidden]{display:none!important}
 [data-area-guide] .day-journey .journey-details{color:#455b50;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+
+/* Existing context is atmospheric rather than literal: actual stop-specific art stays larger and brighter. */
+[data-area-guide] .journey-chapter[data-context-visual]{min-height:clamp(310px,47svh,510px)}
+[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(90deg,rgba(10,29,22,.96) 0%,rgba(10,29,22,.85) 46%,rgba(10,29,22,.38) 100%)}
+[data-area-guide] .journey-arrival[data-context-visual]{min-height:60svh}
+[data-area-guide] .journey-chapter[data-original-story]{min-height:clamp(460px,78svh,820px)}
+[data-area-guide] .journey-chapter[data-original-story] .journey-frame{background:#203d32}
+@media(max-width:620px){[data-area-guide] .journey-chapter[data-context-visual]{min-height:350px}[data-area-guide] .journey-chapter[data-original-story]{min-height:72svh}[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(0deg,rgba(10,29,22,.98) 0%,rgba(10,29,22,.81) 55%,rgba(10,29,22,.2) 100%)}}
