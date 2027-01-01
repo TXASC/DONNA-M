@@ -3,7 +3,7 @@ const root=document.querySelector('[data-play-atlas]');if(!root)return;
 const q=(s,r=root)=>r.querySelector(s),qa=(s,r=root)=>[...r.querySelectorAll(s)];
 let config;try{config=JSON.parse(q('[data-play-config]').textContent)}catch(_){return}
 const points=config.points,views=new Map(config.views.map(v=>[v.id,v])),frame=q('[data-map-frame]');
-const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',mode:'[data-geo-mode-note]'};
+const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',mode:'[data-geo-mode-note]'};
 const el=Object.fromEntries(Object.entries(selectors).map(([k,s])=>[k,q(s)]));if(Object.values(el).some(x=>!x))return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let currentView='dallas',currentPoint='downtown-dallas',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,layoutFrame=0,loadTimer=0;
@@ -21,7 +21,9 @@ function markCurrent(){
 }
 function show(id,options={}){const p=points[id],view=views.get(currentView);if(!p||!view.markers.includes(id))return;currentPoint=id;markCurrent();
  el.name.textContent=p.name;el.type.textContent=p.type;el.desc.textContent=p.desc;el.category.textContent=config.categories[p.category];el.category.style.setProperty('--zone',p.color);
- if(el.poster.getAttribute('src')!==p.poster)el.poster.setAttribute('src',p.poster);
+ const localModel=p.guide==='downtown-dallas'&&id!=='downtown-dallas'&&id!=='dallas-cluster'&&p.landmark!=null;
+ el.noteModel.hidden=!localModel;el.poster.hidden=localModel;
+ if(localModel){setModel(el.noteModel,p,id);el.noteModel.setAttribute('aria-label',p.detail+' illustration')}else if(el.poster.getAttribute('src')!==p.poster)el.poster.setAttribute('src',p.poster);
  el.guide.href=p.guide+'/';el.guide.textContent=p.guideText||'Explore the neighborhood';arrow(el.guide);
  el.source.href=p.source;el.drill.hidden=!p.drill;
  if(p.drill){el.drill.dataset.mapDrill=p.drill;el.drill.textContent=p.drill==='downtown'?'Explore downtown':'Explore Dallas';arrow(el.drill)}
@@ -50,7 +52,7 @@ function moveToPoint(p){if(!ready)return;const pt=map.project(p.coordinate),w=fr
  const base=cameraForView();const zoom=Math.min(Math.max(map.getZoom(),base.zoom+.18),base.zoom+1.0);
  if(reduce)map.jumpTo({center:p.coordinate,zoom});else map.easeTo({center:p.coordinate,zoom,duration:750,padding:{top:25,bottom:45,left:0,right:0},essential:false})
 }
-function setView(id,selected,url=true){const v=views.get(id);if(!v)return;currentView=id;
+function setView(id,selected,url=true){const v=views.get(id);if(!v)return;currentView=id;q('span',el.orientation).textContent=v.label;
  for(const n of qa('[data-map-view]')){const on=n.dataset.mapView===id;n.hidden=ready||!on;for(const b of qa('[data-map-point]',n))b.setAttribute('tabindex',on&&!ready?'0':'-1')}
  for(const n of qa('[data-map-place-list]'))n.hidden=n.dataset.mapPlaceList!==id;
  for(const b of qa('[data-map-view-switch]'))b.setAttribute('aria-pressed',String(b.dataset.mapViewSwitch===id));
@@ -61,28 +63,37 @@ function choose(id){const p=points[id];if(!p)return;if(p.drill){setView(p.drill)
 function scheduleLayout(){if(!ready||layoutFrame)return;layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;layoutLabels()})}
 function layoutLabels(){
  if(!map)return;
- const w=frame.clientWidth,h=frame.clientHeight, boxes=[];
+ const w=frame.clientWidth,h=frame.clientHeight,wide=w>660,icons=[],labels=[];
  const ranked=[...markerSet].sort((a,b)=>((b.id===currentPoint?100:0)+(b.point.landmark!=null?10:0))-((a.id===currentPoint?100:0)+(a.point.landmark!=null?10:0)));
  const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
  for(const m of ranked){
-  const pt=map.project(m.point.coordinate),selected=m.id===currentPoint,nearEdge=pt.x<32||pt.x>w-32||pt.y<45||pt.y>h-28;
-  const hasIcon=m.point.landmark!=null,wide=w>660;
-  const iconW=wide?(selected?148:112):(selected?106:78), iconH=iconW*.67;
-  const textW=Math.min(166,Math.max(64,m.point.label.length*(wide?7.1:6.2)+20));
-  const iconBox={l:pt.x-iconW/2,r:pt.x+iconW/2,t:pt.y-iconH-8,b:pt.y+7};
-  const labelBox={l:pt.x-textW/2,r:pt.x+textW/2,t:pt.y+8,b:pt.y+35};
-  const canIcon=hasIcon&&!nearEdge&&(selected||!boxes.some(b=>overlap(iconBox,b)));
-  const canLabel=selected||(!nearEdge&&!boxes.some(b=>overlap(labelBox,b)));
+  const pt=map.project(m.point.coordinate),selected=m.id===currentPoint;
+  m.pt=pt;m.inBounds=pt.x>20&&pt.x<w-20&&pt.y>35&&pt.y<h-18;
+  const hasIcon=m.point.landmark!=null,iw=wide?(selected?148:112):(selected?106:78),ih=iw*(m.point.modelSheet==='downtown'?.88:.67);
+  const box={l:pt.x-iw/2,r:pt.x+iw/2,t:pt.y-ih-7,b:pt.y+4};
+  const canIcon=hasIcon&&m.inBounds&&(selected||!icons.some(b=>overlap(box,b)));
   m.button.classList.toggle('geo-icon-hidden',!canIcon);
-  m.button.classList.toggle('geo-label-hidden',!canLabel);
-  if(canIcon)boxes.push(iconBox);if(canLabel)boxes.push(labelBox)
+  if(canIcon)icons.push(box)
  }
+ for(const m of ranked){
+  const pt=m.pt,selected=m.id===currentPoint,textW=Math.min(170,Math.max(62,m.point.label.length*(wide?7.2:6.2)+19));
+  const candidates=[[0,25],[textW/2+14,0],[-textW/2-14,0],[textW/2+9,25],[-textW/2-9,25],[0,-26],[textW/2+16,-26],[-textW/2-16,-26],[0,46],[textW/2+25,46],[-textW/2-25,46],[0,-48]];
+  let winner;
+  for(const [x,y] of candidates){const b={l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12};if(b.l<4||b.r>w-4||b.t<3||b.b>h-3)continue;if(![...icons,...labels].some(o=>overlap(b,o))){winner={x,y,b};break}}
+  if(!winner&&(selected||(wide&&m.inBounds))){const x=Math.min(w-textW/2-4,Math.max(textW/2+4,pt.x))-pt.x,y=Math.min(h-15,Math.max(15,pt.y+25))-pt.y;winner={x,y,b:{l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12}}}
+  m.button.classList.toggle('geo-label-hidden',!winner);
+  if(winner){m.button.style.setProperty('--label-x',winner.x+'px');m.button.style.setProperty('--label-y',winner.y+'px');labels.push(winner.b)}
+ }
+}
+function setModel(model,p,id){
+ model.classList.toggle('geo-downtown-model',p.modelSheet==='downtown');model.classList.toggle('geo-bottom-cell',p.modelSheet==='downtown'&&p.landmark>=3);model.classList.toggle('geo-addison-model',id==='addison');
+ model.style.setProperty('--cell-x',(p.landmark%3)*50+'%');model.style.setProperty('--cell-y',Math.floor(p.landmark/3)*(p.modelSheet==='downtown'?100:50)+'%')
 }
 function makeMarkers(){
  for(const m of [...markerSet,...contextSet])m.marker.remove();markerSet=[];contextSet=[];
  const view=views.get(currentView);
  for(const id of view.markers){const point=points[id],button=document.createElement('button');button.type='button';button.className='geo-place-marker';button.dataset.geoPoint=id;button.setAttribute('aria-label',point.name);button.setAttribute('aria-pressed','false');button.style.setProperty('--zone',point.color);
-  if(point.landmark!=null){const model=document.createElement('span');model.className='geo-maquette';model.setAttribute('aria-hidden','true');model.style.setProperty('--cell-x',(point.landmark%3)*50+'%');model.style.setProperty('--cell-y',Math.floor(point.landmark/3)*50+'%');if(id==='addison')model.classList.add('geo-addison-model');button.append(model)}
+  if(point.landmark!=null){const model=document.createElement('span');model.className='geo-maquette';model.setAttribute('aria-hidden','true');setModel(model,point,id);button.append(model)}
   const dot=document.createElement('span');dot.className='geo-pin';dot.setAttribute('aria-hidden','true');button.append(dot);
   const label=document.createElement('span');label.className='geo-label';label.textContent=point.label;button.append(label);
   button.addEventListener('click',e=>{e.stopPropagation();choose(id)});
@@ -103,8 +114,8 @@ function initGeo(){
  {id:'roads-under',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a3028','line-width':['interpolate',['linear'],['zoom'],8,1.4,11,2.8,14,4.6],'line-opacity':.69}},
  {id:'roads',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e2cfa5','line-width':['interpolate',['linear'],['zoom'],8,.45,11,1.05,14,1.8],'line-opacity':.56}},
  {id:'city-limits',type:'line',source:'cities',layout:{visibility:currentView==='downtown'?'none':'visible'},paint:{'line-color':'#eee7c6','line-width':['interpolate',['linear'],['zoom'],8,.7,12,1.4],'line-opacity':.65,'line-dasharray':[3,2]}},
- {id:'zones',type:'fill',source:'zones',paint:{'fill-color':['get','color'],'fill-opacity':.28}},
- {id:'zones-line',type:'line',source:'zones',paint:{'line-color':['get','color'],'line-width':1.25,'line-opacity':.75}},
+ {id:'zones',type:'fill',source:'zones',paint:{'fill-color':['get','color'],'fill-opacity':.36}},
+ {id:'zones-line',type:'line',source:'zones',paint:{'line-color':['get','color'],'line-width':1.45,'line-opacity':.83}},
  {id:'zones-selected',type:'line',source:'zones',filter:['==',['get','id'],currentPoint],paint:{'line-color':'#ffe2a2','line-width':2.75,'line-opacity':.95}}];
  try{map=new maplibregl.Map({container:el.map,style:{version:8,sources,layers},...cameraForView(),minZoom:8.2,maxZoom:16.2,maxPitch:65,attributionControl:false,scrollZoom:false,cooperativeGestures:true,renderWorldCopies:false,fadeDuration:reduce?0:200,dragRotate:true,antialias:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:true,showCompass:true,visualizePitch:true}),'bottom-right');
