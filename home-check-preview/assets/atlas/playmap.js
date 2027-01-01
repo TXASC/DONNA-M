@@ -6,7 +6,7 @@ const points=config.points,views=new Map(config.views.map(v=>[v.id,v])),frame=q(
 const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',surface:'[data-map-surface]',mode:'[data-geo-mode-note]',day:'[data-map-day]',enable:'[data-map-enable]',static:'[data-static-map]',staticImage:'[data-static-image]',staticPoster:'[data-static-poster]',staticTrace:'[data-static-trace]',staticPins:'[data-static-pins]',staticCurrent:'[data-static-current]',reset:'[data-reset-camera]'};
 const el=Object.fromEntries(Object.entries(selectors).map(([k,s])=>[k,q(s)]));if(Object.values(el).some(x=>!x))return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let currentView='metro',currentPoint='mckinney',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,aerialMode=false,layoutFrame=0,loadTimer=0,stage='static',request=0,libraryLoad=null,libraryReady=false,staticMarkers=[];
+let currentView='metro',currentPoint='mckinney',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,aerialMode=false,layoutFrame=0,loadTimer=0,stage='static',request=0,libraryLoad=null,libraryReady=false,staticMarkers=[],traceCache=new Map();
 const asset='../assets/atlas/geo/';
 function rowSave(slug){if(!slug)return null;return [...document.querySelectorAll('[data-atlas-list] [data-save]')].find(b=>b.dataset.save===slug)||null}
 function syncSave(){const p=points[currentPoint],button=rowSave(p?.guide);el.save.hidden=!button;if(button){const on=button.getAttribute('aria-pressed')==='true';el.save.setAttribute('aria-pressed',String(on));q('span',el.save).textContent=on?'Guide saved':'Save guide';el.save.setAttribute('aria-label',on?'Remove '+(button.dataset.name||'area')+' from saved guides':'Save '+(button.dataset.name||'area')+' guide')}}
@@ -94,18 +94,45 @@ function staticProjection(coord){
  const nw=sourceProjection([-96.96,33.245],id),se=sourceProjection([-96.55,32.99],id);
  return [(raw[0]-nw[0])/(se[0]-nw[0]),(raw[1]-nw[1])/(se[1]-nw[1])];
 }
+const traceAttributes=['d','fill','fill-opacity','stroke','stroke-opacity','stroke-width','stroke-dasharray'];
+function makeTrace(text){
+ const source=new DOMParser().parseFromString(text,'image/svg+xml'),svg=source.documentElement;
+ if(svg.localName!=='svg'||source.querySelector('parsererror'))throw new Error('Invalid map overlay');
+ const box=svg.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
+ if(!box||box.length!==4||!box.every(Number.isFinite)||box[2]<=0||box[3]<=0)throw new Error('Invalid map extent');
+ const ns='http://www.w3.org/2000/svg',out=document.createElementNS(ns,'svg');
+ out.setAttribute('viewBox',box.join(' '));out.setAttribute('preserveAspectRatio','none');out.setAttribute('aria-hidden','true');out.setAttribute('focusable','false');out.setAttribute('fill','none');
+ for(const old of svg.querySelectorAll('path')){
+  const path=document.createElementNS(ns,'path');
+  for(const attr of traceAttributes){const value=old.getAttribute(attr);if(value==null)continue;
+   if((attr==='fill'||attr==='stroke')&&!/^(?:none|#[0-9a-f]{3,8})$/i.test(value))continue;
+   path.setAttribute(attr,value)
+  }
+  out.append(path)
+ }
+ return out
+}
+function loadStaticTrace(url){
+ if(el.staticTrace.dataset.src===url)return;
+ el.staticTrace.dataset.src=url;el.staticTrace.replaceChildren();
+ let work=traceCache.get(url);
+ if(!work){work=fetch(url,{credentials:'same-origin'}).then(response=>{if(!response.ok)throw new Error('Map overlay unavailable');return response.text()});traceCache.set(url,work)}
+ work.then(text=>{if(el.staticTrace.dataset.src!==url)return;el.staticTrace.replaceChildren(makeTrace(text))}).catch(()=>{
+  traceCache.delete(url);if(el.staticTrace.dataset.src===url){delete el.staticTrace.dataset.src;el.mode.hidden=false;el.mode.textContent='Map lines unavailable. Places remain selectable.'}
+ })
+}
 function refreshStatic(rebuild=false){
  const id=currentView;
  const small=matchMedia('(max-width:760px)').matches;
  const target=asset+id+(aerialMode?'-static-aerial':'-static-render')+(small?'-small':'')+'.webp',trace=asset+id+'-static-lines'+(small?'-small':'')+'.svg';
- el.static.setAttribute('aria-label',views.get(currentView).label+' neighborhood map');
+ el.static.setAttribute('aria-label',views.get(currentView).label+' neighborhood map');el.staticImage.style.backgroundImage='url("'+target+'")';
  if(el.staticPoster.getAttribute('src')!==target){
   el.staticImage.classList.add('is-loading');
   const done=()=>el.staticImage.classList.remove('is-loading');
   el.staticPoster.onload=done;el.staticPoster.onerror=()=>{done();el.mode.hidden=false;el.mode.textContent='Map image unavailable. Select from the list.'};
   el.staticPoster.setAttribute('src',target);
  }
- if(el.staticTrace.getAttribute('src')!==trace)el.staticTrace.setAttribute('src',trace);
+ loadStaticTrace(trace);
  if(rebuild){staticMarkers=[];el.staticPins.replaceChildren();for(const pid of views.get(currentView).markers){const point=points[pid],button=makeButton(point,pid,false);el.staticPins.append(button);staticMarkers.push({id:pid,point,button})}}
  scheduleLayout()
 }
@@ -211,6 +238,9 @@ function initGeo(token){
  map.on('idle',()=>{if(!map||!ready||token!==request||stage!=='loading')return;
   const active=currentView==='corridor'?'metro':currentView,layer=rasterLayer(active,aerialMode?'aerial':'render');
   if(!map.isSourceLoaded(layer))return;
+  // The map CSS loads asynchronously; never expose a collapsed canvas.
+  const rect=el.map.getBoundingClientRect(),canvas=map.getCanvas();
+  if(rect.width<100||rect.height<200||canvas.width===0||canvas.height===0||Math.abs(rect.height-frame.clientHeight)>2){map.resize();return}
   clearTimeout(loadTimer);stage='ready';frame.classList.add('geo-ready');el.static.hidden=true;el.map.setAttribute('aria-hidden','false');el.loading.hidden=true;el.orientation.hidden=false;el.reset.hidden=false;el.mode.hidden=true;el.enable.textContent='Back to atlas';el.enlarge.hidden=false;el.enlarge.textContent=overhead?'3D view':'Overhead';el.enlarge.setAttribute('aria-pressed',String(overhead));map.resize();scheduleLayout()
  });
  map.on('error',e=>{if(stage==='loading'&&e?.sourceId&&String(e.sourceId).match(/-(render|aerial)$/)&&token===request)fallback('3D unavailable. The atlas still works.')});
