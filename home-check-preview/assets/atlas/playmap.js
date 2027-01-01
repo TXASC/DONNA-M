@@ -3,14 +3,14 @@ const root=document.querySelector('[data-play-atlas]');if(!root)return;
 const q=(s,r=root)=>r.querySelector(s),qa=(s,r=root)=>[...r.querySelectorAll(s)];
 let config;try{config=JSON.parse(q('[data-play-config]').textContent)}catch(_){return}
 const points=config.points,views=new Map(config.views.map(v=>[v.id,v])),frame=q('[data-map-frame]');
-const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',mode:'[data-geo-mode-note]'};
+const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',surface:'[data-map-surface]',mode:'[data-geo-mode-note]'};
 const el=Object.fromEntries(Object.entries(selectors).map(([k,s])=>[k,q(s)]));if(Object.values(el).some(x=>!x))return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let currentView='dallas',currentPoint='downtown-dallas',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,layoutFrame=0,loadTimer=0;
+let currentView='dallas',currentPoint='downtown-dallas',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,aerialMode=false,layoutFrame=0,loadTimer=0;
 const asset='../assets/atlas/geo/';
 function rowSave(slug){if(!slug)return null;return [...document.querySelectorAll('[data-atlas-list] [data-save]')].find(b=>b.dataset.save===slug)||null}
 function syncSave(){const p=points[currentPoint],button=rowSave(p?.guide);el.save.hidden=!button;if(button){const on=button.getAttribute('aria-pressed')==='true';el.save.setAttribute('aria-pressed',String(on));q('span',el.save).textContent=on?'Guide saved':'Save guide';el.save.setAttribute('aria-label',on?'Remove '+(button.dataset.name||'area')+' from saved guides':'Save '+(button.dataset.name||'area')+' guide')}}
-function saveUrl(){try{const u=new URL(location.href);u.searchParams.set('map',currentView);u.searchParams.set('place',currentPoint);history.replaceState(history.state,'',u.href)}catch(_){}}
+function saveUrl(){try{const u=new URL(location.href);u.searchParams.set('map',currentView);u.searchParams.set('place',currentPoint);if(aerialMode)u.searchParams.set('surface','aerial');else u.searchParams.delete('surface');history.replaceState(history.state,'',u.href)}catch(_){}}
 function arrow(parent){const a=document.createElement('span');a.setAttribute('aria-hidden','true');a.textContent='→';parent.append(a)}
 function markCurrent(){
  for(const b of qa('[data-map-point]')){const yes=b.dataset.mapPoint===currentPoint&&b.closest('[data-map-view]')?.dataset.mapView===currentView;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes))}
@@ -37,10 +37,21 @@ function cameraForView(){
  const adjust=Math.min(.12,Math.max(-1.22,Math.log2(w/930)));
  return {center:c.center,zoom:c.zoom+adjust,pitch:overhead?0:Math.max(26,c.pitch-(w<650?12:0)),bearing:overhead?0:c.bearing}
 }
+function surfaceVisible(id){return id==='regional'||id==='metro'||id==='dallas'&&currentView!=='metro'||id==='downtown'&&currentView==='downtown'}
+function refreshSurface(){
+ if(!ready)return;
+ for(const id of ['regional','metro','dallas','downtown']){
+  map.setLayoutProperty(id+'-aerial','visibility',aerialMode&&surfaceVisible(id)?'visible':'none');
+  map.setLayoutProperty(id+'-render','visibility',!aerialMode&&surfaceVisible(id)?'visible':'none')
+ }
+ map.setPaintProperty('roads-under','line-opacity',aerialMode?.69:.18);
+ map.setPaintProperty('roads','line-opacity',aerialMode?.56:.28);
+ el.surface.setAttribute('aria-pressed',String(aerialMode));el.surface.textContent=aerialMode?'Rendered':'Aerial';
+ el.surface.setAttribute('aria-label',aerialMode?'Show illustrated map':'Show public aerial imagery');
+}
 function animateView(initial=false){if(!ready)return;
  const c=cameraForView();
- map.setLayoutProperty('dallas-aerial','visibility',currentView==='metro'?'none':'visible');
- map.setLayoutProperty('downtown-aerial','visibility',currentView==='downtown'?'visible':'none');
+ refreshSurface();
  map.setLayoutProperty('city-limits','visibility',currentView==='downtown'?'none':'visible');
  map.getSource('zones').setData(activeZones());
  makeMarkers();
@@ -103,21 +114,25 @@ function makeMarkers(){
  for(const [label,coord] of config.contextLabels[currentView]||[]){const span=document.createElement('span');span.className='geo-context';span.textContent=label;span.setAttribute('aria-hidden','true');const marker=new maplibregl.Marker({element:span,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(coord).addTo(map);contextSet.push({marker})}
  scheduleLayout()
 }
-function fallback(){clearTimeout(loadTimer);if(map){try{map.remove()}catch(_){}map=null}ready=false;frame.classList.remove('geo-ready');el.map.hidden=true;el.loading.hidden=true;el.orientation.hidden=true;el.mode.hidden=false;el.mode.textContent='Aerial map · 3D unavailable';el.enlarge.textContent='Enlarge map';el.enlarge.setAttribute('aria-pressed','false');setView(currentView,currentPoint,false)}
+function fallback(){clearTimeout(loadTimer);if(map){try{map.remove()}catch(_){}map=null}ready=false;frame.classList.remove('geo-ready');el.map.hidden=true;el.loading.hidden=true;el.orientation.hidden=true;el.mode.hidden=false;el.mode.textContent=aerialMode?'Aerial map':'Illustrated map';for(const n of qa('[data-map-view]')){const id=n.dataset.mapView;const im=q('image',n);if(im&&config.aerial[id])im.setAttribute('href',asset+(aerialMode?config.aerial[id].file:config.aerial[id].renderFile))}el.enlarge.textContent='Enlarge map';el.enlarge.setAttribute('aria-pressed','false');setView(currentView,currentPoint,false)}
 function initGeo(){
  if(!window.maplibregl){fallback();return}
  el.map.hidden=false;el.loading.hidden=false;
  const sources={roads:{type:'geojson',data:asset+'roads.geojson'},cities:{type:'geojson',data:asset+'places.geojson'},zones:{type:'geojson',data:activeZones()}};
- for(const id of ['regional','metro','dallas','downtown'])sources[id+'-image']={type:'image',url:asset+config.aerial[id].file,coordinates:config.aerial[id].corners};
+ for(const id of ['regional','metro','dallas','downtown']){
+ sources[id+'-image']={type:'image',url:asset+config.aerial[id].file,coordinates:config.aerial[id].corners};
+ sources[id+'-render-image']={type:'image',url:asset+config.aerial[id].renderFile,coordinates:config.aerial[id].corners};
+ }
  const layers=[{id:'background',type:'background',paint:{'background-color':'#172d24'}},
- ...['regional','metro','dallas','downtown'].map(id=>({id:id+'-aerial',type:'raster',source:id+'-image',layout:{visibility:id==='regional'||id==='metro'||id===currentView||id==='dallas'&&currentView==='downtown'?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':250}})),
- {id:'roads-under',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a3028','line-width':['interpolate',['linear'],['zoom'],8,1.4,11,2.8,14,4.6],'line-opacity':.69}},
- {id:'roads',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e2cfa5','line-width':['interpolate',['linear'],['zoom'],8,.45,11,1.05,14,1.8],'line-opacity':.56}},
+ ...['regional','metro','dallas','downtown'].map(id=>({id:id+'-render',type:'raster',source:id+'-render-image',layout:{visibility:!aerialMode&&surfaceVisible(id)?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':230}})),
+ ...['regional','metro','dallas','downtown'].map(id=>({id:id+'-aerial',type:'raster',source:id+'-image',layout:{visibility:aerialMode&&surfaceVisible(id)?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':230}})),
+ {id:'roads-under',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a3028','line-width':['interpolate',['linear'],['zoom'],8,1.4,11,2.8,14,4.6],'line-opacity':aerialMode?.69:.18}},
+ {id:'roads',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e2cfa5','line-width':['interpolate',['linear'],['zoom'],8,.45,11,1.05,14,1.8],'line-opacity':aerialMode?.56:.28}},
  {id:'city-limits',type:'line',source:'cities',layout:{visibility:currentView==='downtown'?'none':'visible'},paint:{'line-color':'#eee7c6','line-width':['interpolate',['linear'],['zoom'],8,.7,12,1.4],'line-opacity':.65,'line-dasharray':[3,2]}},
  {id:'zones',type:'fill',source:'zones',paint:{'fill-color':['get','color'],'fill-opacity':.36}},
  {id:'zones-line',type:'line',source:'zones',paint:{'line-color':['get','color'],'line-width':1.45,'line-opacity':.83}},
  {id:'zones-selected',type:'line',source:'zones',filter:['==',['get','id'],currentPoint],paint:{'line-color':'#ffe2a2','line-width':2.75,'line-opacity':.95}}];
- try{map=new maplibregl.Map({container:el.map,style:{version:8,sources,layers},...cameraForView(),minZoom:8.2,maxZoom:16.2,maxBounds:[[-98.85,31.7],[-94.95,34.4]],maxPitch:65,attributionControl:false,scrollZoom:false,cooperativeGestures:true,renderWorldCopies:false,fadeDuration:reduce?0:200,dragRotate:true,antialias:true});
+ try{map=new maplibregl.Map({container:el.map,style:{version:8,sources,layers},...cameraForView(),minZoom:8.2,maxZoom:15.4,maxBounds:[[-98.85,31.7],[-94.95,34.4]],maxPitch:65,attributionControl:false,scrollZoom:false,cooperativeGestures:true,renderWorldCopies:false,fadeDuration:reduce?0:200,dragRotate:true,antialias:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:true,showCompass:true,visualizePitch:true}),'bottom-right');
  map.on('load',()=>{if(!map)return;clearTimeout(loadTimer);ready=true;frame.classList.add('geo-ready');el.loading.hidden=true;el.orientation.hidden=false;el.mode.hidden=true;el.enlarge.textContent=overhead?'3D view':'Overhead';el.enlarge.setAttribute('aria-pressed',String(overhead));for(const n of qa('[data-map-view]')){n.hidden=true;for(const b of qa('[data-map-point]',n))b.tabIndex=-1}animateView(true);map.resize()});
  map.on('move',scheduleLayout);map.on('resize',scheduleLayout);
@@ -136,7 +151,8 @@ const list=document.querySelector('[data-atlas-list]');if(list&&'MutationObserve
 addEventListener('storage',()=>setTimeout(syncSave,0));
 el.enlarge.addEventListener('click',()=>{if(ready){overhead=!overhead;el.enlarge.setAttribute('aria-pressed',String(overhead));el.enlarge.textContent=overhead?'3D view':'Overhead';const v=cameraForView();if(reduce)map.jumpTo({pitch:v.pitch,bearing:v.bearing});else map.easeTo({pitch:v.pitch,bearing:v.bearing,duration:650,essential:false});return}
  const yes=frame.dataset.enlarged!=='true';frame.dataset.enlarged=String(yes);el.enlarge.setAttribute('aria-pressed',String(yes));el.enlarge.textContent=yes?'Fit map':'Enlarge map';frame.scrollLeft=yes?Math.max(0,(frame.scrollWidth-frame.clientWidth)/2):0});
+el.surface.addEventListener('click',()=>{if(!ready)return;aerialMode=!aerialMode;refreshSurface();saveUrl();el.status.textContent=aerialMode?'Source aerial imagery shown.':'Illustrated landscape shown.'});
 q('[data-reset-camera]').addEventListener('click',()=>{if(ready)animateView()});
-let wanted='dallas',place;try{const u=new URL(location.href);if(views.has(u.searchParams.get('map')))wanted=u.searchParams.get('map');place=u.searchParams.get('place')}catch(_){}
-el.controls.hidden=false;el.list.hidden=false;setView(wanted,place,false);syncSave();initGeo();
+let wanted='dallas',place,lightweight=false;try{const u=new URL(location.href);if(views.has(u.searchParams.get('map')))wanted=u.searchParams.get('map');place=u.searchParams.get('place');aerialMode=u.searchParams.get('surface')==='aerial';lightweight=u.searchParams.get('lightweight')==='1'}catch(_){}
+el.controls.hidden=false;el.list.hidden=false;setView(wanted,place,false);syncSave();if(lightweight)fallback();else initGeo();
 })();

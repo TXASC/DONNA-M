@@ -199,3 +199,13 @@
 
 .geo-place-marker .geo-leader{position:absolute;left:50%;top:50%;width:var(--leader-width,0px);height:1.3px;background:var(--zone);transform-origin:left center;transform:rotate(var(--leader-angle,0rad));opacity:.83;z-index:0;pointer-events:none;display:none}
 .geo-place-marker.geo-leader-visible:not(.geo-label-hidden) .geo-leader{display:block}.geo-place-marker .geo-pin{z-index:2}.geo-place-marker .geo-label{z-index:3}.geo-place-marker .geo-maquette{z-index:1}
+
+/* The complete landscape is an original rendered maquette based on the source aerial.
+   Independent city boundaries, highways and place anchors remain registered overlays. */
+.geo-orientation [data-map-surface]{background:#19392bc9;border-color:#efd3a092;color:#fff0cf}
+.geo-orientation [data-map-surface][aria-pressed=true]{background:#eed29e;color:#263c30}
+.geo-orientation [data-map-surface]:hover{background:#2f5039;color:#fff4dc}
+.geo-place-marker .geo-maquette{filter:drop-shadow(0 6px 5px #17281795)}
+.geo-place-marker.is-selected .geo-maquette{filter:drop-shadow(0 8px 7px #17281796) drop-shadow(0 0 7px #ffdf9d80)}
+.geo-context{color:#fff9e5;text-shadow:0 1px 4px #132c20,1px 0 3px #132c20,-1px 0 3px #132c20}
+@media(max-width:760px){.geo-orientation [data-map-surface]{min-height:40px;padding:6px 8px;font-size:10px}}
