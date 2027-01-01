@@ -1,0 +1,7 @@
+/* A short, answer-first introduction to the already researched guide. No changes to cinema. */
+.neighborhood-local-answer{margin:0 0 clamp(23px,3vw,34px);padding:0 0 clamp(15px,2vw,22px);border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 17%,transparent)}
+.neighborhood-local-answer h1{font:400 clamp(33px,4.15vw,55px)/1.06 var(--serif,Georgia,serif);letter-spacing:-.035em;margin:0 0 14px}
+.neighborhood-local-answer>p:first-of-type{font-size:clamp(17px,1.65vw,20px);line-height:1.55;margin:0 0 12px;max-width:59ch}
+.neighborhood-local-answer .guide-byline{font-size:12.5px;line-height:1.5;opacity:.85;margin:0}
+.neighborhood-local-answer .guide-byline a{margin-inline-start:8px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.neighborhood-local-answer h1{font-size:34px}.neighborhood-local-answer>p:first-of-type{font-size:16px;line-height:1.55}}
