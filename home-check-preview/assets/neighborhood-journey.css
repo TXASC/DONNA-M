@@ -73,3 +73,11 @@
 [data-area-guide] .journey-arrival a.btn{background:#f7f1e6;color:#292725;border-color:#f7f1e6}
 [data-area-guide] .journey-arrival .arrival-link{color:#fffaf2}
 @media(max-width:620px){[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(0deg,rgba(20,18,17,.97),rgba(20,18,17,.80) 54%,rgba(20,18,17,.12))}}
+
+/* Shared page header owns the top edge. The day nav sits underneath that measured height. */
+[data-area-guide] .journey-nav{top:var(--site-nav-height,72px)}
+[data-area-guide] .journey-chapter{scroll-margin-top:calc(var(--site-nav-height,72px) + 58px)}
+[data-area-guide].destination-day .journey-chapter .chapter-body h2{font-family:inherit;font-size:clamp(30px,4vw,53px);font-weight:550;line-height:1.12;margin:0 0 20px;color:inherit;letter-spacing:-.025em}
+[data-area-guide].destination-day #day-morning .chapter-body h2{font:500 clamp(21px,2.4vw,36px)/1.12 var(--serif,Georgia);margin:0 0 16px}
+[data-area-guide] .guide-title.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:620px){[data-area-guide] .journey-nav{top:var(--site-nav-height,68px)}[data-area-guide] .journey-chapter{scroll-margin-top:calc(var(--site-nav-height,68px) + 58px)}[data-area-guide].destination-day .journey-chapter .chapter-body h2{font-size:clamp(28px,7vw,40px)}}
