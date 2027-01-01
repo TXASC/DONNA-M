@@ -51,3 +51,19 @@
  [data-video-walk] .cinema-stage{position:relative;top:auto;min-height:650px;height:auto}
  [data-video-walk] .cinema-viewport{min-height:650px;height:auto}
 }
+
+/* Make sticky geometry and chapter landmarks explicit across viewport chrome changes.
+   Poster stays visible until a real frame is available; no media-backed LCP wait. */
+[data-video-walk] .cinema-progress i{transition:none}
+[data-video-walk] .walk-film[hidden],[data-video-walk] .film-frame-canvas[hidden]{display:none!important}
+[data-video-walk] .cinema-stage[data-renderer="poster"] .walk-poster,[data-video-walk] .cinema-stage[data-renderer="film-loading"] .walk-poster{visibility:visible;opacity:1}
+[data-video-walk] .cinema-stage[data-renderer="film-fallback"] .walk-poster{visibility:visible;opacity:1}
+@media(max-width:700px),(pointer:coarse){
+ [data-video-walk] .cinema-stage{top:var(--site-nav-height,var(--navH,68px));height:calc(100svh - var(--site-nav-height,var(--navH,68px)));min-height:0}
+ [data-video-walk] .cinema-viewport{min-height:0}
+ [data-video-walk].cinema-reduced{height:auto;min-height:0}
+ [data-video-walk].cinema-reduced .cinema-stage{position:relative;top:auto;height:auto;min-height:650px}
+ [data-video-walk].cinema-reduced .cinema-viewport{min-height:650px;height:auto}
+}
+
+[data-video-walk] .scene-render-label{background:rgba(28,26,22,.78);padding:4px 7px;border-radius:3px;color:#fff9ef;letter-spacing:.08em;pointer-events:none}

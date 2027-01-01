@@ -14,14 +14,15 @@ function points(r,e){
  return r.map((p,i)=>(i?'L':'M')+((p[0]-e.xmin)/(e.xmax-e.xmin)*W).toFixed(2)+' '+((e.ymax-p[1])/(e.ymax-e.ymin)*H).toFixed(2)).join(' ')+' Z';
 }
 function init(){
- const scene=q('#hc-scene'),frame=q('#property-map-frame'),reticle=q('#map-reticle'),scale=q('#map-scale'),loading=q('#map-loading'),layer=q('#map-flood-toggle'),status=q('#map-layer-status'),geometry=q('#property-flood-geometry'),out=q('#map-zoom-out'),into=q('#map-zoom-in');
- if(!scene||!frame||!layer||!geometry)return null;
- let aerial=q('#property-aerial'),position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,activeImage=null,activeTimer=null,floodOn=false,ready=false,view=null;
- const stopImage=()=>{clearTimeout(activeTimer);if(activeImage){activeImage.onload=null;activeImage.onerror=null;activeImage.removeAttribute('src');activeImage=null}};
+ const scene=q('#hc-scene'),frame=q('#property-map-frame'),reticle=q('#map-reticle'),scale=q('#map-scale'),loading=q('#map-loading'),layer=q('#map-flood-toggle'),status=q('#map-layer-status'),geometry=q('#property-flood-geometry'),out=q('#map-zoom-out'),into=q('#map-zoom-in'),template=q('#property-aerial-template'),retry=q('#map-retry');
+ if(!scene||!frame||!layer||!geometry||!template||!retry)return null;
+ let aerial=null,position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,activeImage=null,activeTimer=null,attemptGeneration=0,floodOn=false,ready=false,view=null;
+ const stopImage=()=>{attemptGeneration++;clearTimeout(activeTimer);if(activeImage){activeImage.onload=null;activeImage.onerror=null;activeImage.removeAttribute('src');activeImage=null}};
+ const clearAerial=()=>{if(aerial){aerial.remove();aerial=null}};
  const cancelLayer=()=>{layerGeneration++;if(layerAbort){layerAbort.abort();layerAbort=null}geometry.replaceChildren()};
- function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=next!=='ready';scale.hidden=next!=='ready';layer.disabled=next!=='ready'}
+ function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=next!=='ready';scale.hidden=next!=='ready';layer.disabled=next!=='ready';retry.hidden=next!=='unavailable'}
  function controls(){out.disabled=index===widths.length-1;into.disabled=index===0;scale.querySelector('span').style.width='100%';scale.style.width=(30.48/widths[index]*100)+'%'}
- function reset(){generation++;stopImage();cancelLayer();position=null;view=null;ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;aerial.hidden=true;aerial.removeAttribute('src');setState('waiting','Preparing aerial…');status.textContent='North-up · approximate location';scene.hidden=true}
+ function reset(){generation++;stopImage();cancelLayer();position=null;view=null;ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;clearAerial();setState('waiting','Preparing aerial…');status.textContent='North-up · approximate location';scene.hidden=true}
  async function flood(){
   cancelLayer();if(!floodOn||!view||!ready)return;
   const mine=layerGeneration,search=generation,box=view,ctrl=new AbortController();layerAbort=ctrl;
@@ -44,13 +45,22 @@ function init(){
   finally{clearTimeout(timer)}
  }
  function show(){
-  if(!position)return;const mine=++generation;stopImage();cancelLayer();ready=false;view=extent(position[0],position[1],index);scene.hidden=false;controls();setState('loading','Loading aerial…');aerial.hidden=true;status.textContent='North-up · approximate location';
-  const image=new Image(W,H);activeImage=image;image.alt='North-up aerial imagery around the approximate matched address';image.referrerPolicy='no-referrer';image.decoding='async';
-  const fail=()=>{if(mine!==generation)return;stopImage();setState('unavailable','Aerial unavailable');status.textContent='Open map to continue.';ready=false};
-  image.onload=()=>{if(mine!==generation)return;clearTimeout(activeTimer);activeImage=null;image.onload=null;image.onerror=null;image.id='property-aerial';image.hidden=false;aerial.replaceWith(image);aerial=image;ready=true;setState('ready');if(floodOn)void flood()};
-  image.onerror=fail;activeTimer=setTimeout(fail,12000);image.src=mapURL(view);
+  if(!position)return;const mine=++generation;stopImage();cancelLayer();clearAerial();ready=false;view=extent(position[0],position[1],index);const box=view;
+  scene.hidden=false;controls();setState('loading','Loading aerial…');status.textContent='North-up · approximate location';
+  function attempt(number){
+   if(mine!==generation)return;stopImage();const token=++attemptGeneration;
+   // A detached image from an inert template does not request an empty URL or display a broken placeholder.
+   const image=template.content.firstElementChild.cloneNode(true);activeImage=image;
+   const current=()=>mine===generation&&token===attemptGeneration&&activeImage===image;
+   const fail=()=>{if(!current())return;stopImage();if(number===1){setState('loading','Retrying aerial…');status.textContent='Aerial paused; trying again.';attempt(2);return}setState('unavailable','Aerial unavailable');status.textContent='Two attempts failed. Open map or retry.';ready=false};
+   image.onload=()=>{if(!current())return;if(image.naturalWidth!==W||image.naturalHeight!==H){fail();return}
+    clearTimeout(activeTimer);activeImage=null;image.onload=null;image.onerror=null;image.id='property-aerial';image.hidden=false;template.after(image);aerial=image;ready=true;setState('ready');status.textContent='North-up · approximate location';if(floodOn)void flood()};
+   image.onerror=fail;activeTimer=setTimeout(fail,6000);image.src=mapURL(box);
+  }
+  attempt(1);
  }
  function start(lon,lat){reset();if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>85)return;position=[lon,lat];index=1;show()}
+ retry.addEventListener('click',()=>{if(position&&!ready&&frame.dataset.state==='unavailable')show()});
  out.addEventListener('click',()=>{if(index<widths.length-1){index++;show()}});
  into.addEventListener('click',()=>{if(index>0){index--;show()}});
  layer.addEventListener('click',()=>{if(!ready)return;floodOn=!floodOn;layer.setAttribute('aria-pressed',String(floodOn));if(floodOn)void flood();else{cancelLayer();status.textContent='North-up · approximate location'}});

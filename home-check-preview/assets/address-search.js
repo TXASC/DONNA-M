@@ -21,12 +21,12 @@ const countyLinks={
  '48113':['Dallas CAD','https://www.dallascad.org/'],
  '48085':['Collin CAD','https://esearch.collincad.org/'],
  '48121':['Denton CAD','https://www.dentoncad.com/'],
- '48439':['Tarrant CAD','https://comptroller.texas.gov/taxes/property-tax/county-directory/tarrant.php'],
+ '48439':['Tarrant CAD','https://www.tarrantcountytx.gov/en/tax/property-tax/appraisal-district-contact-information.html'],
  '48397':['Rockwall CAD','https://comptroller.texas.gov/taxes/property-tax/county-directory/rockwall.php'],
  '48257':['Kaufman CAD','https://comptroller.texas.gov/taxes/property-tax/county-directory/kaufman.php']
 };
 const directory='https://comptroller.texas.gov/taxes/property-tax/county-directory/';
-const fileLinks={'48113':['Dallas CAD','https://www.dallascad.org/SearchAddr.aspx'],'48085':['Collin CAD','https://collincad.org/'],'48121':['Denton CAD','https://www.dentoncad.com/']};
+const fileLinks={'48113':['Dallas CAD','https://www.dallascad.org/SearchAddr.aspx'],'48085':['Collin CAD','https://collincad.org/'],'48121':['Denton CAD','https://www.dentoncad.com/'],'48439':['Tarrant CAD','https://www.tarrantcountytx.gov/en/tax/property-tax/appraisal-district-contact-information.html']};
 const FORM='https://comptroller.texas.gov/forms/50-114.pdf';
 const norm=s=>String(s??'').toUpperCase().trim().replace(/\s+/g,' ');
 const money=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(v));
@@ -62,7 +62,7 @@ function owed(){
 function askDallas(m){
  const c=m.addressComponents||{},num=(m.matchedAddress.match(/^\s*(\d+)/)||[])[1]||'',street=c.streetName||'';
  const chips=el('div',null,'copychips');[['Address number',num],['Street name',street]].forEach(([k,v])=>{if(!v)return;const b=el('button');b.type='button';b.append(el('small',k+', tap to copy'),document.createTextNode(v));b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(v);b.firstChild.textContent='Copied'}catch{b.firstChild.textContent='Press and hold to copy'}});chips.append(b)});
- say('','Verify with Dallas CAD',el('p','Copy the number and street name into county search.'),chips,row(out('Open county search',fileLinks['48113'][1])),el('p','Homestead exemption?'),row(btn('Listed',()=>onFile(true),true),btn('Not listed',()=>missing(true),true)));
+ say('','Verify with Dallas CAD',el('p','Direct record matching is unavailable. Copy the number and street name into county search.'),chips,row(out('Open county search',fileLinks['48113'][1])),el('p','Homestead exemption?'),row(btn('Listed',()=>onFile(true),true),btn('Not listed',()=>missing(true),true)));
 }
 function askCounty(name,link,why){say('','Verify with county',el('p',why),row(out('Open '+name,link)),el('p','Homestead exemption?'),row(btn('Listed',()=>onFile(true),true),btn('Not listed',()=>missing(true),true)))}
 
@@ -114,9 +114,10 @@ async function search(q){
  }catch(e){if(id===generation)fail('The address service is not answering. Wait a minute and try again.');}
 }
 function parcelDefaults(county){
- text('parcel-state',county==='48085'||county==='48121'?'Checking records…':'County lookup');
- text('live-appraisal','Not verified');text('live-homestead','Not verified');text('live-year','—');
- text('live-appraisal-context','County source');text('live-homestead-context','Confirm with CAD');
+ const direct=county==='48085'||county==='48121';
+ text('parcel-state',direct?'Checking records…':'County confirmation needed');
+ text('live-appraisal',direct?'Not verified':'County site');text('live-homestead',direct?'Not verified':'County site');text('live-year','—');
+ text('live-appraisal-context',direct?'County source':'Manual lookup');text('live-homestead-context','Confirm with CAD');
  $('#parcel-extra').hidden=true;
 }
 function safeStreet(m){return norm(m.matchedAddress.split(',')[0]);}
@@ -124,10 +125,10 @@ function safeStreet(m){return norm(m.matchedAddress.split(',')[0]);}
 const neat=a=>a.split(',').map((x,i)=>{x=x.trim();return i===2?x:x.toLowerCase().replace(/(^|\s)([a-z])/g,(m,b,c)=>b+c.toUpperCase())}).join(', ').replace(/, ([A-Z]{2}), (\d{5})$/,', $1 $2');
 const WORDS=[['COUNTY ROAD','CO RD','CR'],['FARM TO MARKET ROAD','FARM TO MARKET','FM RD','FM'],['STATE HIGHWAY','STATE HWY','ST HWY','SH'],['TRL','TRAIL'],['PKWY','PARKWAY'],['BLVD','BOULEVARD'],['AVE','AVENUE'],['CIR','CIRCLE'],['CT','COURT'],['DR','DRIVE'],['LN','LANE'],['PL','PLACE'],['RD','ROAD'],['ST','STREET'],['TER','TERRACE'],['XING','CROSSING'],['CV','COVE'],['PT','POINT'],['HOLW','HOLLOW'],['RDG','RIDGE'],['VW','VIEW'],['SQ','SQUARE'],['HWY','HIGHWAY'],['BND','BEND'],['LOOP','LP']];
 function spellings(street){const s=norm(street),all=new Set([s]);WORDS.forEach((g,i)=>g.forEach(w=>{const re=i<3?new RegExp('(^\\d+ (?:[NSEW] )?)'+w+'(?= )'):new RegExp(' '+w+'(?=$| [NSEW]$)');if(re.test(s))g.forEach(v=>all.add(s.replace(re,(x,a)=>i<3?a+v:' '+v)))}));return [...all]}
-function safeMatch(m,street,city,zip){return spellings(safeStreet(m)).includes(norm(street))&&norm(city)===norm(m.addressComponents.city)&&String(zip??'').slice(0,5)===String(m.addressComponents.zip??'').slice(0,5);}
+function safeMatch(m,street,city,zip){const a=norm(city),b=norm(m.addressComponents.city),z=norm(zip),target=norm(m.addressComponents.zip);return !!a&&!!b&&/^\d{5}(?:-?\d{4})?$/.test(z)&&/^\d{5}(?:-?\d{4})?$/.test(target)&&spellings(safeStreet(m)).includes(norm(street))&&a===b&&z.slice(0,5)===target.slice(0,5);}
 const quote=s=>"'"+String(s).replaceAll("'","''")+"'";
 async function parcel(m,id,county,signal){
- if(!['48085','48121'].includes(county)){if(county==='48113')askDallas(m);else{const c=countyLinks[county]||['your county’s appraisal district',directory];askCounty(c[0],c[1],'This county keeps its exemption records on its own site.')}return;}
+ if(!['48085','48121'].includes(county)){if(county==='48113')askDallas(m);else{const c=countyLinks[county]||['your county’s appraisal district',directory];askCounty(c[0],c[1],county==='48439'?'Direct record matching is unavailable. Confirm the property in Tarrant CAD.':'This county keeps its exemption records on its own site.')}return;}
  try{
   const names=spellings(safeStreet(m)).map(quote).join(','),city=norm(m.addressComponents.city);
   let rows, source, verified;
@@ -145,8 +146,8 @@ async function parcel(m,id,county,signal){
    rows=data.features.map(f=>f.attributes).filter(r=>r&&r.confidential===0&&safeMatch(m,r.situs_street_address,r.situsCity,r.situsZip));
    if(data.exceededTransferLimit||data.features.length>=21)rows=[];
    if(rows.length===1&&/^\d+$/.test(String(rows[0].pid))){const r=rows[0];let hs='Not verified';
-    /* Exemption codes can reveal age or disability. Ask the county only whether a homestead exists, and get back a count. */
-    try{const c=await getJSON('https://geo.dentoncad.com/arcgis/rest/services/LandRecords/Parcels_Appraisal/MapServer/1/query',{where:'pid = '+r.pid+" AND exemptions LIKE '%HS%'",returnCountOnly:'true',f:'json'},signal);if(Number.isInteger(c.count))hs=c.count>0?'On file':'None shown'}catch{}
+    /* Denton CAD documents general HS separately from sensitive exemption codes. Ask only for a count of the exact HS code on a public record. Combined/unrecognized codes, zero, null or a failed lookup remain unknown; never interpret other codes or request their values. */
+    try{const c=await getJSON('https://geo.dentoncad.com/arcgis/rest/services/LandRecords/Parcels_Appraisal/MapServer/1/query',{where:'pid = '+r.pid+" AND confidential = 0 AND UPPER(exemptions) = 'HS'",returnCountOnly:'true',f:'json'},signal);if(c.count===1)hs='On file'}catch{}
     verified={id:r.pid,year:r.pYear,value:r.ownerAppraisedValue,built:r.imprvActualYearBuilt,hs,source,link:r.property_url};}
   }
   if(id!==generation)return;

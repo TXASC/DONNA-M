@@ -155,3 +155,9 @@
 @media(max-width:350px){.homecheck-page .lookup-controls .field{grid-column:1/-1}.homecheck-page #lookup-go{grid-column:1/-1;grid-row:2}.homecheck-page #load-sample{grid-column:2;grid-row:3}.homecheck-page #lookup-status{grid-column:1;grid-row:3}}
 @media(prefers-reduced-motion:reduce){.homecheck-page #property-aerial{animation:none}.homecheck-page *{scroll-behavior:auto}}
 @media print{.homecheck-page .homecheck-search,.homecheck-page .homecheck-sources,.homecheck-page .property-map,.homecheck-page .nextsteps,.homecheck-page .portrait-outro{display:none!important}.homecheck-page .portrait-overview{display:block;padding:12px}.homecheck-page .homecheck-tool{background:white}.homecheck-page .homecheck-report,.homecheck-page .report-heading{background:white!important;color:#172f22!important;box-shadow:none}}
+
+/* Retry follows the same bounded two-attempt path; keep map actions reachable. */
+.homecheck-page .map-controls-left{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.homecheck-page #map-retry{color:#343c31;border-color:#626f5b;background:#ecefe4}
+.homecheck-page .map-controls a{flex:none}
+.homecheck-page .property-map-frame[data-state=unavailable] .map-north{display:none}

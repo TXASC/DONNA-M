@@ -115,3 +115,31 @@ html body .seller-option input:checked+span{background:var(--scene-ink);border-c
 html body .destination-save{background:#2525209c}
 html body .destination-save[aria-pressed=true]{background:var(--scene-accent);color:var(--scene-accent-ink)}
 @media(max-width:700px){html body .cinema-veil{background:linear-gradient(0deg,#181713ed 0%,#181713a9 32%,#1817133b 66%,transparent 100%),linear-gradient(90deg,#18171360,transparent 70%)}}
+
+/* Single mobile navigation; preserve the fast in-page routes inside it. */
+html body .menu-local-links{display:none}
+@media(max-width:1190px){
+ html body .nav .experience-waypoints{display:none}
+ html body .nav .menu-local-links{display:flex;flex-direction:column;gap:0;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff25}
+ html body .nav .menu-local-heading{font-size:12px;color:var(--scene-muted);font-weight:650;margin:4px 0}
+ html body .nav .menu-local-links a{display:flex;align-items:center;min-height:44px;padding:10px 4px;color:var(--scene-text);font-size:14px;text-decoration:none}
+ html body .nav .menu-local-links a:hover,html body .nav .menu-local-links a:focus-visible{color:var(--scene-accent)}
+}
+/* Keep independently added destination chapters in the same neutral palette. */
+html body [data-area-guide].destination-day .journey-nav{background:rgba(34,33,30,.93);border-color:#ffffff20}
+html body [data-area-guide].destination-day .journey-nav a{color:var(--scene-muted);min-height:44px}
+html body [data-area-guide].destination-day .journey-nav a[aria-current=location],html body [data-area-guide].destination-day .journey-nav a.active{color:var(--scene-accent);border-color:var(--scene-accent)}
+html body [data-area-guide].destination-day a.btn:not(.alt){background:var(--scene-accent);border-color:var(--scene-accent);color:var(--scene-accent-ink)}
+html body [data-area-guide].destination-day a.btn:not(.alt):hover{background:var(--scene-accent-hover)}
+html body [data-area-guide].destination-day .journey-chapter[id]{scroll-margin-top:34px}
+html body [data-area-guide].destination-day .journey-chapter .chapter-body h2{font:400 clamp(31px,4.5vw,68px)/1.05 var(--serif);color:var(--scene-text);margin:0 0 10px}
+html body [data-area-guide].destination-day .journey-chapter[data-has-visual]::after{background:linear-gradient(0deg,rgba(22,21,19,.91),rgba(22,21,19,.64) 24%,rgba(22,21,19,.1) 55%,transparent 77%)}
+html body .destination-day .destination-practical{scroll-margin-top:0}
+html body [data-area-guide].destination-day #day-morning .chapter-body h2{font:500 clamp(21px,2.4vw,36px)/1.12 var(--serif,Georgia);margin:0 0 16px}
+html body .destination-day .destination-practical{background:var(--paper);color:var(--ink)}
+html body .destination-day .destination-practical h2,html body .destination-day .destination-practical h3{color:var(--scene-ink)}
+html body .destination-day .destination-text-link{color:var(--scene-accent-dark)}
+@media print{html body [data-area-guide].destination-day .journey-chapter .chapter-body h2{color:#222!important;text-shadow:none}}
+/* Native anchor offset is additive with the site's scroll padding. */
+html body [data-area-guide] .journey-chapter[id]{scroll-margin-top:30px}
+@media(max-width:700px){html body [data-area-guide] .journey-chapter[id],html body [data-area-guide].destination-day .journey-chapter[id]{scroll-margin-top:42px}}

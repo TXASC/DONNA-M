@@ -26,9 +26,9 @@
 .walk-heading h2{margin-bottom:8px}
 .walk-photo-frame{margin:0;min-width:0;position:relative}
 .walk-photo{width:100%;position:relative;aspect-ratio:2/1;overflow:hidden;background:#d7c9b0;isolation:isolate}
-.walk-photo img{position:absolute;width:200%;height:200%;max-width:none;object-fit:fill;left:0;top:0;z-index:-1;display:block}
-.walk-photo[data-view="living"] img,.walk-photo[data-view="systems"] img{left:-100%}
-.walk-photo[data-view="kitchen"] img,.walk-photo[data-view="systems"] img{top:-100%}
+.walk-photo img{position:absolute;width:100%;height:100%;max-width:none;object-fit:fill;left:0;top:0;z-index:-1;display:block}
+
+
 .walk-photo-frame figcaption{font:550 12px/1.4 var(--sans);color:#61705f;margin-top:10px}
 .walk-pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:46px;height:46px;display:grid;place-items:center;text-decoration:none;z-index:2}
 .walk-dot{width:24px;height:24px;border:3px solid #fff8df;border-radius:50%;background:#244633;box-shadow:0 0 0 3px #172d1fb0,0 2px 13px #0009;display:block;position:relative}
