@@ -1,0 +1,60 @@
+/* Home Check property portrait: exact north-up Web Mercator imagery and optional FEMA polygons.
+   No listing imagery, terrain tilt, house-shaped markers, or false parcel outlines. */
+(()=>{'use strict';
+const q=s=>document.querySelector(s),W=960,H=600,R=6378137,rad=Math.PI/180;
+const widths=[240,420,760,1380],MAP='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export',FEMA='https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query',NS='http://www.w3.org/2000/svg';
+const xy=(lon,lat)=>[R*lon*rad,R*Math.log(Math.tan(Math.PI/4+lat*rad/2))];
+function extent(lon,lat,index){
+ const [x,y]=xy(lon,lat),dx=widths[index]/Math.cos(lat*rad),dy=dx*H/W;
+ return {xmin:x-dx/2,ymin:y-dy/2,xmax:x+dx/2,ymax:y+dy/2,spatialReference:{wkid:3857}};
+}
+function mapURL(e){return MAP+'?'+new URLSearchParams({bbox:[e.xmin,e.ymin,e.xmax,e.ymax].join(','),bboxSR:'3857',imageSR:'3857',size:W+','+H,format:'jpg',transparent:'false',f:'image'})}
+function points(r,e){
+ if(!Array.isArray(r)||r.length<4||!r.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])))return '';
+ return r.map((p,i)=>(i?'L':'M')+((p[0]-e.xmin)/(e.xmax-e.xmin)*W).toFixed(2)+' '+((e.ymax-p[1])/(e.ymax-e.ymin)*H).toFixed(2)).join(' ')+' Z';
+}
+function init(){
+ const scene=q('#hc-scene'),frame=q('#property-map-frame'),reticle=q('#map-reticle'),scale=q('#map-scale'),loading=q('#map-loading'),layer=q('#map-flood-toggle'),status=q('#map-layer-status'),geometry=q('#property-flood-geometry'),out=q('#map-zoom-out'),into=q('#map-zoom-in');
+ if(!scene||!frame||!layer||!geometry)return null;
+ let aerial=q('#property-aerial'),position=null,index=1,generation=0,layerGeneration=0,layerAbort=null,activeImage=null,activeTimer=null,floodOn=false,ready=false,view=null;
+ const stopImage=()=>{clearTimeout(activeTimer);if(activeImage){activeImage.onload=null;activeImage.onerror=null;activeImage.removeAttribute('src');activeImage=null}};
+ const cancelLayer=()=>{layerGeneration++;if(layerAbort){layerAbort.abort();layerAbort=null}geometry.replaceChildren()};
+ function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=next!=='ready';scale.hidden=next!=='ready';layer.disabled=next!=='ready'}
+ function controls(){out.disabled=index===widths.length-1;into.disabled=index===0;scale.querySelector('span').style.width='100%';scale.style.width=(30.48/widths[index]*100)+'%'}
+ function reset(){generation++;stopImage();cancelLayer();position=null;view=null;ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;aerial.hidden=true;aerial.removeAttribute('src');setState('waiting','Preparing aerial…');status.textContent='North-up · approximate location';scene.hidden=true}
+ async function flood(){
+  cancelLayer();if(!floodOn||!view||!ready)return;
+  const mine=layerGeneration,search=generation,box=view,ctrl=new AbortController();layerAbort=ctrl;
+  status.textContent='Loading flood overlay…';
+  const timer=setTimeout(()=>ctrl.abort(),10000);
+  try{
+   const params={where:'1=1',geometry:JSON.stringify(box),geometryType:'esriGeometryEnvelope',inSR:'3857',outSR:'3857',spatialRel:'esriSpatialRelIntersects',outFields:'FLD_ZONE,SFHA_TF',returnGeometry:'true',maxAllowableOffset:'0.6',geometryPrecision:'3',resultRecordCount:'100',f:'json'};
+   const r=await fetch(FEMA+'?'+new URLSearchParams(params),{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+   if(!r.ok)throw Error('source unavailable');const j=await r.json();
+   if(mine!==layerGeneration||search!==generation)return;
+   if(j.error||j.exceededTransferLimit||!Array.isArray(j.features)||![3857,102100,102113].includes(j.spatialReference?.latestWkid||j.spatialReference?.wkid))throw Error('incomplete');
+   let drawn=0;
+   for(const f of j.features){
+    if(String(f.attributes?.SFHA_TF).toUpperCase()!=='T')continue;
+    const d=(f.geometry?.rings||[]).map(r=>points(r,box)).filter(Boolean).join(' ');if(!d)continue;
+    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','url(#flood-hatch)');path.setAttribute('fill-rule','evenodd');path.setAttribute('stroke','#d1f8ff');path.setAttribute('stroke-width','2');geometry.append(path);drawn++;
+   }
+   status.textContent=drawn?'Hatched: FEMA high-risk areas':j.features.length?'No high-risk shapes returned. Verify coverage.':'No flood geometry returned. Verify coverage.';
+  }catch(e){if(mine===layerGeneration&&search===generation){geometry.replaceChildren();status.textContent='Flood overlay unavailable.'}}
+  finally{clearTimeout(timer)}
+ }
+ function show(){
+  if(!position)return;const mine=++generation;stopImage();cancelLayer();ready=false;view=extent(position[0],position[1],index);scene.hidden=false;controls();setState('loading','Loading aerial…');aerial.hidden=true;status.textContent='North-up · approximate location';
+  const image=new Image(W,H);activeImage=image;image.alt='North-up aerial imagery around the approximate matched address';image.referrerPolicy='no-referrer';image.decoding='async';
+  const fail=()=>{if(mine!==generation)return;stopImage();setState('unavailable','Aerial unavailable');status.textContent='Open map to continue.';ready=false};
+  image.onload=()=>{if(mine!==generation)return;clearTimeout(activeTimer);activeImage=null;image.onload=null;image.onerror=null;image.id='property-aerial';image.hidden=false;aerial.replaceWith(image);aerial=image;ready=true;setState('ready');if(floodOn)void flood()};
+  image.onerror=fail;activeTimer=setTimeout(fail,12000);image.src=mapURL(view);
+ }
+ function start(lon,lat){reset();if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>85)return;position=[lon,lat];index=1;show()}
+ out.addEventListener('click',()=>{if(index<widths.length-1){index++;show()}});
+ into.addEventListener('click',()=>{if(index>0){index--;show()}});
+ layer.addEventListener('click',()=>{if(!ready)return;floodOn=!floodOn;layer.setAttribute('aria-pressed',String(floodOn));if(floodOn)void flood();else{cancelLayer();status.textContent='North-up · approximate location'}});
+ return {start,reset};
+}
+window.HomePropertyMap={init,extent,mapURL,points};
+})();

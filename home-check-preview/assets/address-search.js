@@ -15,7 +15,7 @@ if(home){
  });
 }
 const form=$('#lookup-form');if(!form)return;
-const L=window.Lights,F=window.Flyover;
+const L=window.Lights;
 const input=$('#lookup-address'), sample=$('#sample-result'), idle=$('#unknown-result'), live=$('#live-result'), status=$('#lookup-status'), go=$('#lookup-go'), choose=$('#address-candidates');
 const countyLinks={
  '48113':['Dallas CAD','https://www.dallascad.org/'],
@@ -33,25 +33,10 @@ const money=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',ma
 const text=(id,t)=>{$('#'+id).textContent=t;};
 const nonnegative=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0;
 let generation=0, controller=null;
-/* ---------- the scene: fly to the home while the records arrive ---------- */
-const scene=$('#hc-scene');let flat=false,view=null,mark=null,house=null,at=null;
-if(scene&&L){house=L.porch($('.fly-porch',scene),['Your street','County record','Flood map'])}
-async function curtain(){
- if(!scene)return;scene.hidden=false;scene.classList.remove('landed','still','flat');scene.scrollIntoView({behavior:L.calm?'auto':'smooth',block:'start'});house.reset();house.say('Finding your street');at=null;
- scene._turn=(scene._turn||0)+1;scene.querySelectorAll('.fly-photo').forEach(o=>o.remove());if(flat||F.calm)return;
- if(view){F.dusk(view.map);mark?.remove();mark=null;return}
- try{view=await F.make($('.fly-map',scene),{interactive:true,lost:()=>{view=null;mark=null;flat=true;if(at)arrive(...at)}});if(at)arrive(...at)}catch{flat=true;if(at)arrive(...at)}
-}
-function arrive(lon,lat,label){
- at=[lon,lat,label];
- if(flat||F.calm){F.descend(scene,lon,lat,.0016).then(all=>{if(!all||at?.[0]!==lon)return;if(F.calm&&!flat&&!scene.querySelector('.fly-play'))F.offer(scene,()=>{void curtain();[0,1,2].forEach(i=>house.lit(i));house.say('Flying to '+label);arrive(lon,lat,label)});house.say('Here it is');scene.classList.add('landed','flat')}).catch(()=>{});return}
- if(!view)return;
- F.fly(view.map,{center:[lon,lat],zoom:17.3,pitch:50,bearing:-20},4200);
- const here=()=>{if(at?.[0]!==lon)return;F.bright(view.map,1500);house.say('Here it is');mark=F.pin(view.gl,view.map,[lon,lat],label,'on','div');scene.classList.add('landed')};
- view.map.once('moveend',here);
-}
-function offstage(){if(scene)scene.hidden=true}
-input.addEventListener('focus',()=>F?.load().catch(()=>{}),{once:true});
+/* Render public aerial at the matched point, without moving the page or tilting imagery. */
+const propertyMap=window.HomePropertyMap?.init();
+function arrive(lon,lat){propertyMap?.start(lon,lat)}
+function offstage(){propertyMap?.reset()}
 /* ---------- the verdict: say what it means and what to do next ---------- */
 const verdict=$('#verdict');let current=null;
 const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -60,27 +45,29 @@ const out=(txt,href,alt)=>{const a=el('a',txt,'btn'+(alt?' alt':''));a.href=href
 function say(kind,title,...kids){if(!verdict)return;verdict.hidden=false;verdict.className='verdict '+kind;verdict.replaceChildren(el('h3',title),...kids.filter(Boolean))}
 function row(...b){const d=el('div',null,'choices');d.append(...b);return d}
 function carry(hs){if(!current)return;current.hs=hs;L?.home.set({address:current.address,county:current.county,homestead:hs})}
-function onFile(){carry('on file');say('good','Your homestead exemption is on file.',el('p','The county has you down for the school tax break. Nothing to file. If you moved in recently, check that it is in your name and not left over from the last owner.'));L?.fireflies(verdict)}
-function missing(){
+function onFile(manual=false){carry('on file');say('good',manual===true?'Reported on file':'Homestead on file',el('p','Confirm the exemption is in your name if you moved recently.'))}
+function missing(manual=false){
  carry('none shown');
- say('','No homestead exemption on record.',el('p','That only matters if this is where you live. Rentals and second homes do not get one.'),el('p','Do you live here?'),row(btn('Yes, this is my home',owed),btn('No, I don’t live here',notOwed,true)));
+ say('',manual===true?'Reported missing':'Homestead not shown',el('p','Do you live here?'),row(btn('Yes, my home',owed),btn('No',notOwed,true)));
 }
-function notOwed(){say('good','Then nothing is missing.',el('p','A homestead exemption is only for the home you live in, so a blank here is normal.'),el('p','Thinking about selling it or moving into it? Either one changes the math.'),row(out('See what you’d keep if you sold','../sell/'),out('Ask Mallory about this home','../connect/?intent=property',true)))}
+function notOwed(){say('good','No filing indicated',el('p','The general residence homestead exemption is for your primary home.'))}
 function owed(){
  const v=Number(current?.value),cut=Math.min(140000,v>0?v:140000),yr=Math.round(cut*.01/10)*10,f=fileLinks[current?.fips]||['your appraisal district',directory];
  const ol=el('ol');['Get a Texas driver’s license or ID that shows this address.','Fill out Form 50-114, or file online with '+f[0]+'.','Lived here in past years too? Ask for those. Late applications are accepted for up to two years after that year’s taxes became delinquent.'].forEach(t=>ol.append(el('li',t)));
- say('','You may be paying more than you need to.',el('p','Texas takes up to $140,000 off the value your school district can tax when you live in the home.'),el('p','About '+money(yr)+' a year','big'),el('p','That is '+money(cut)+' at an example school rate of $1.00 per $100. Your rate will differ, and the county decides who qualifies.','fine'),ol,el('p','Filing is free. You never need to pay a company to do this.'),row(out('File with '+f[0],f[1]),out('Get the form (PDF)',FORM,true),out('Ask Mallory for a hand','../connect/?intent=property',true)));
- verdict.scrollIntoView({behavior:L?.calm?'auto':'smooth',block:'nearest'});
+ const more=el('details',null,'verdict-detail');more.append(el('summary','Application guide'),ol,el('p','Filing is free. Ask the district who qualifies.'));
+ const example=el('details',null,'verdict-detail');example.append(el('summary','Illustrative tax savings'),el('p','About '+money(yr)+' a year','big'),el('p','Example only: '+money(cut)+' at a school tax rate of $1.00 per $100. Your rate and eligibility may differ.','fine'));
+ say('','Potential tax relief',el('p','Check your eligibility.'),row(out('File with '+f[0],f[1]),out('Form 50-114',FORM,true)),more,example);
+ 
 }
 function askDallas(m){
  const c=m.addressComponents||{},num=(m.matchedAddress.match(/^\s*(\d+)/)||[])[1]||'',street=c.streetName||'';
  const chips=el('div',null,'copychips');[['Address number',num],['Street name',street]].forEach(([k,v])=>{if(!v)return;const b=el('button');b.type='button';b.append(el('small',k+', tap to copy'),document.createTextNode(v));b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(v);b.firstChild.textContent='Copied'}catch{b.firstChild.textContent='Press and hold to copy'}});chips.append(b)});
- say('','Dallas County makes you look this one up yourself. It takes about a minute.',el('p','Open the county search, paste these two boxes, and leave off “Road” or “Drive.” On your home’s page, look for Homestead under exemptions.'),chips,row(out('Open the Dallas County search',fileLinks['48113'][1])),el('p','What did it show?'),row(btn('Homestead is listed',onFile,true),btn('No homestead',missing,true)));
+ say('','Verify with Dallas CAD',el('p','Copy the number and street name into county search.'),chips,row(out('Open county search',fileLinks['48113'][1])),el('p','Homestead exemption?'),row(btn('Listed',()=>onFile(true),true),btn('Not listed',()=>missing(true),true)));
 }
-function askCounty(name,link,why){say('',why,el('p','Search your address with the appraisal district and look for Homestead under exemptions.'),row(out('Open '+name,link)),el('p','What did it show?'),row(btn('Homestead is listed',onFile,true),btn('No homestead',missing,true)))}
+function askCounty(name,link,why){say('','Verify with county',el('p',why),row(out('Open '+name,link)),el('p','Homestead exemption?'),row(btn('Listed',()=>onFile(true),true),btn('Not listed',()=>missing(true),true)))}
 
 function fresh(){
- if(verdict)verdict.hidden=true;current=null;
+ if(verdict)verdict.hidden=true;current=null;offstage();
  generation++;if(controller)controller.abort();controller=new AbortController();choose.replaceChildren();choose.hidden=true;sample.hidden=true;idle.hidden=true;live.hidden=true;go.disabled=false;form.removeAttribute('aria-busy');return generation;
 }
 function busy(yes){go.disabled=yes;form.setAttribute('aria-busy',String(yes));go.textContent=yes?'Searching…':'Check address';}
@@ -114,7 +101,7 @@ function valid(m){return m&&m.addressComponents?.state==='TX'&&Number.isFinite(m
 async function search(q){
  const id=fresh();if(isSample(q)){showSample();return;}
  if(q.length<6||!/^\d/.test(q)){fail('Start with the house number, then street and city.');input.focus();return;}
- busy(true);status.textContent='Finding your address…';void curtain();
+ busy(true);status.textContent='Finding address…';
  try{
   let result=await geocode(q,controller.signal);if(id!==generation)return;
   let matches=result?.result?.addressMatches;if(!Array.isArray(matches))throw Error('unexpected response');
@@ -123,7 +110,7 @@ async function search(q){
   const seen=new Set();tx=tx.filter(m=>{const k=m.matchedAddress+'|'+m.coordinates.x+'|'+m.coordinates.y;if(seen.has(k))return false;seen.add(k);return true;});
   if(tx.length===1){render(tx[0],id);return;}
   offstage();status.textContent='Choose your address';choose.hidden=false;
-  for(const m of tx){const b=document.createElement('button');b.type='button';b.className='address-option';b.textContent=m.matchedAddress;b.addEventListener('click',()=>{if(id===generation){choose.hidden=true;void curtain();render(m,id);}});choose.append(b);}
+  for(const m of tx){const b=document.createElement('button');b.type='button';b.className='address-option';b.textContent=m.matchedAddress;b.addEventListener('click',()=>{if(id===generation){choose.hidden=true;render(m,id);}});choose.append(b);}
  }catch(e){if(id===generation)fail('The address service is not answering. Wait a minute and try again.');}
 }
 function parcelDefaults(county){
@@ -140,7 +127,7 @@ function spellings(street){const s=norm(street),all=new Set([s]);WORDS.forEach((
 function safeMatch(m,street,city,zip){return spellings(safeStreet(m)).includes(norm(street))&&norm(city)===norm(m.addressComponents.city)&&String(zip??'').slice(0,5)===String(m.addressComponents.zip??'').slice(0,5);}
 const quote=s=>"'"+String(s).replaceAll("'","''")+"'";
 async function parcel(m,id,county,signal){
- if(!['48085','48121'].includes(county)){house?.lit(1,false);if(county==='48113')askDallas(m);else{const c=countyLinks[county]||['your county’s appraisal district',directory];askCounty(c[0],c[1],'This county keeps its exemption records on its own site.')}return;}
+ if(!['48085','48121'].includes(county)){if(county==='48113')askDallas(m);else{const c=countyLinks[county]||['your county’s appraisal district',directory];askCounty(c[0],c[1],'This county keeps its exemption records on its own site.')}return;}
  try{
   const names=spellings(safeStreet(m)).map(quote).join(','),city=norm(m.addressComponents.city);
   let rows, source, verified;
@@ -163,8 +150,8 @@ async function parcel(m,id,county,signal){
     verified={id:r.pid,year:r.pYear,value:r.ownerAppraisedValue,built:r.imprvActualYearBuilt,hs,source,link:r.property_url};}
   }
   if(id!==generation)return;
-  if(!verified){house?.lit(1,false);const c=countyLinks[county];text('parcel-state',rows.length>1?'Several records':'No exact record');askCounty(c[0],c[1],rows.length>1?'More than one record shares this address.':'We found your street, but not an exact county record.');return;}
-  const v=verified;house?.lit(1);current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
+  if(!verified){const c=countyLinks[county];text('parcel-state',rows.length>1?'Several records':'No exact record');askCounty(c[0],c[1],rows.length>1?'More than one record shares this address.':'We found your street, but not an exact county record.');return;}
+  const v=verified;current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
   text('live-homestead',v.hs);text('live-homestead-context',v.year?'Tax year '+v.year:'Confirm with CAD');
   text('live-year',Number(v.built)>1800&&Number(v.built)<=new Date().getFullYear()?String(v.built):'Not recorded');
   text('live-account',String(v.id??'—'));text('live-record-date',v.date||'Live source query');
@@ -172,24 +159,24 @@ async function parcel(m,id,county,signal){
   $('#parcel-extra').hidden=false;
   // Only known official domain and a numeric ID can produce a deep property link.
   if(county==='48121'&&/^\d+$/.test(String(v.id))&&v.link==='https://denton.prodigycad.com/property-detail/'+v.id){$('#county-record').href=v.link;$('#county-record').textContent='Open CAD record';}
- }catch(e){if(id===generation){house?.lit(1,false);text('parcel-state','County not answering');const c=countyLinks[county];askCounty(c[0],c[1],'The county’s records are not answering right now.')}}
+ }catch(e){if(id===generation){text('parcel-state','County not answering');const c=countyLinks[county];askCounty(c[0],c[1],'The county’s records are not answering right now.')}}
 }
-const floodWords=z=>z.every(x=>x==='X')?'Outside FEMA’s high-risk area at this point':z.some(x=>/^(A|V)/.test(x))?'FEMA high-risk area. Ask about flood insurance':'See the FEMA map for what this means';
+const floodWords=z=>z.every(x=>x==='X')?'Point outside high-risk zones':z.some(x=>/^(A|V)/.test(x))?'FEMA high-risk zone':'Verify FEMA map';
 async function flood(m,id,signal){
  try{
   const j=await getJSON('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query',{where:'1=1',geometry:m.coordinates.x+','+m.coordinates.y,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'FLD_ZONE,ZONE_SUBTY,SFHA_TF',returnGeometry:'false',f:'json'},signal);
   if(id!==generation)return;
   if(!Array.isArray(j.features))throw Error('invalid');
   const zones=[...new Set(j.features.map(f=>f.attributes?.FLD_ZONE).filter(Boolean))];
-  text('live-flood',zones.length?zones.map(z=>'Zone '+z).join(' / '):'No mapped result');text('flood-context',zones.length?floodWords(zones):'Confirm map coverage');house?.lit(2);
- }catch(e){if(id===generation){text('live-flood','Unavailable');text('flood-context','Try the FEMA map');house?.lit(2,false);}}
+  text('live-flood',zones.length?zones.map(z=>'Zone '+z).join(' / '):'No mapped result');text('flood-context',zones.length?floodWords(zones):'Confirm map coverage');
+ }catch(e){if(id===generation){text('live-flood','Unavailable');text('flood-context','Try the FEMA map');}}
 }
 function render(m,id){
  if(id!==generation)return;
  const county=m.geographies.Counties[0], links=countyLinks[county.GEOID]||['County directory',directory];
- status.textContent='Found it.';live.hidden=false;const shown=neat(m.matchedAddress);current={address:shown,county:county.NAME,fips:county.GEOID};carry('unknown');
- house?.lit(0);house?.say('Flying to '+shown.split(',')[0]);arrive(m.coordinates.x,m.coordinates.y,shown.split(',')[0]);
- text('live-address',shown);text('live-county',county.NAME);text('live-flood','Checking map…');text('flood-context','FEMA · approximate point');
+ status.textContent='Address matched';live.hidden=false;const shown=neat(m.matchedAddress);current={address:shown,county:county.NAME,fips:county.GEOID};carry('unknown');
+ arrive(m.coordinates.x,m.coordinates.y);
+ text('live-address',shown);text('live-county',county.NAME);text('live-flood','Checking…');text('flood-context','FEMA · approximate point');
  $('#county-record').href=links[1];$('#county-record').textContent=links[0]+' record';
  $('#map-record').href='https://www.openstreetmap.org/?mlat='+m.coordinates.y+'&mlon='+m.coordinates.x+'#map=17/'+m.coordinates.y+'/'+m.coordinates.x;
  parcelDefaults(county.GEOID);const signal=controller.signal;

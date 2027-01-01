@@ -1,0 +1,117 @@
+/* Review palette: the landscape supplies the colour. No filter is applied to imagery.
+   Near-black, limestone and linen are structural; accent colour is reserved for actions. */
+:root{
+ --ink:#292925;--pine:#292925;--deep:#21211e;--sage:#e7e5de;--paper:#f6f3ec;--white:#fffefa;--sand:#e7e0d7;--gold:#8a7962;--muted:#625f57;
+ --scene-ink:#252520;--scene-raised:#33322d;--scene-dark:#22221f;--scene-line:#d8d1c5;--scene-text:#f8f3e9;--scene-muted:#d5cfc3;
+ --scene-accent:#dfd4c0;--scene-accent-hover:#f3e9d8;--scene-accent-dark:#6c5b43;--scene-accent-ink:#272620;--scene-shadow:rgba(25,24,20,.92)
+}
+html[data-palette=moss]{--scene-accent:#d5dcc5;--scene-accent-hover:#e8eddd;--scene-accent-dark:#52634e;--gold:#65765d;--sage:#e5e9df}
+html[data-palette=clay]{--scene-accent:#e5cabb;--scene-accent-hover:#f6e5d9;--scene-accent-dark:#754b36;--gold:#a4785f;--sage:#ede4da}
+html body{background:var(--paper);color:var(--ink)}
+html body .nav{background:rgba(34,33,30,.92);border-bottom:1px solid #f6f0e41b;box-shadow:0 4px 20px #16151022}
+@supports(backdrop-filter:blur(14px)){html body .nav{background:rgba(34,33,30,.77);backdrop-filter:blur(20px) saturate(118%)}}
+html body .nav .navlinks a.btn,html body .nav .navlinks a.btn[aria-current=page]{background:var(--scene-accent);border-color:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .nav .navlinks a.btn:hover{background:var(--scene-accent-hover)}
+html body .nav .navlinks a:not(.btn):hover{color:var(--scene-accent)}
+html body .nav .navlinks a:not(.btn):after{background:var(--scene-accent)}
+html body .experience-waypoints nav{background:var(--scene-dark);border-color:#d8d1c54a}
+html body .experience-waypoints[open] summary{color:var(--scene-accent)}
+html body .experience-waypoints nav a:hover,html body .experience-waypoints nav a:focus-visible{color:var(--scene-accent)}
+html body a:focus-visible,html body button:focus-visible,html body input:focus-visible,html body select:focus-visible{outline-color:var(--scene-accent-dark)}
+@media(max-width:1190px){html body .nav .navlinks{background:var(--scene-dark)}}
+html body .footer{background:#ede9df;color:var(--ink)}
+html body .footer .footer-fine p,html body .footer .brand span{color:var(--muted)}
+html body .eyebrow:not(.light),html body .journey-move .journey-eyebrow{color:var(--scene-accent-dark)}
+html body .btn:where(:not(.alt,.light,.text)),html body .seller-intro .btn:where(:not(.alt,.text)){background:var(--scene-ink);border-color:var(--scene-ink);color:var(--white)}
+html body .btn:where(:not(.alt,.light,.text)):hover{background:#45443e;border-color:#45443e}
+html body .btn.alt{border-color:var(--scene-accent-dark);color:var(--scene-ink)}
+html body .btn.alt:hover{background:var(--sage)}
+html body:not(.homecheck-page) .content-hero{background:linear-gradient(125deg,var(--scene-dark),#393732);color:var(--scene-text)}
+html body:not(.homecheck-page) .content-hero .wrap>*{color:var(--scene-text)}
+html body .section.dark,html body:not(.homecheck-page) .cta-band{background:var(--scene-dark);color:var(--scene-text)}
+html body .section.dark p,html body:not(.homecheck-page) .cta-band p{color:var(--scene-muted)}
+html body .journey-host{background:radial-gradient(ellipse at 75% 3%,#47433b66,transparent 58%),var(--scene-dark)}
+html body .journey-move{background:var(--paper);color:var(--ink)}
+html body .journey-move p{color:var(--muted)}
+html body .journey-scene{background:var(--scene-dark)}
+html body .journey-scene::after{background:linear-gradient(90deg,rgba(23,23,20,.86) 0%,rgba(23,23,20,.68) 31%,rgba(23,23,20,.22) 68%,rgba(23,23,20,.04) 100%),linear-gradient(0deg,rgba(23,23,20,.35),transparent 45%)}
+html body .journey-scene .journey-eyebrow,html body .journey-host .journey-eyebrow{color:var(--scene-accent)}
+html body .journey-scene .journey-primary.btn,html body .journey-host .journey-primary.btn,html body .cinema .btn,html body .content-hero .btn,html body .cta-band .btn.light,html body .g-next .btn,html body .block .btn,html body .h-find .btn,html body .check-hero-owner .btn,html body .walk-cta-actions .btn,html body .journey-arrival a.btn{background:var(--scene-accent);border-color:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .journey-scene .journey-primary.btn:hover,html body .journey-host .journey-primary.btn:hover,html body .cinema .btn:hover,html body .content-hero .btn:hover,html body .cta-band .btn.light:hover,html body .journey-arrival a.btn:hover{background:var(--scene-accent-hover);border-color:var(--scene-accent-hover);color:var(--scene-accent-ink)}
+html body .experience-primary,html body .experience-threshold .btn{background:var(--scene-accent)!important;border-color:var(--scene-accent)!important;color:var(--scene-accent-ink)!important}
+html body .experience-primary:hover,html body .experience-threshold .btn:hover{background:var(--scene-accent-hover)!important}
+html body .experience-threshold{background:var(--scene-dark)}
+html body .experience-threshold::before{background:linear-gradient(0deg,rgba(24,23,20,.94),rgba(24,23,20,.70) 31%,rgba(24,23,20,.13) 72%),linear-gradient(90deg,rgba(24,23,20,.56),transparent 78%)}
+html body .lead-page{background:var(--paper)}
+html body .lead-portrait{background:#e9e3d9}
+html body .lead-portrait>div{color:var(--ink)}
+html body .lead-intent-options button[aria-pressed=true],html body .lead-contact-method button[aria-pressed=true],html body #lead-submit{background:var(--scene-ink);color:#fffdf8;border-color:var(--scene-ink)}
+html body .lead-preview-note{border-color:var(--scene-accent-dark);color:var(--muted)}
+html body .lead-preview-note strong,html body .lead-result h2,html body .lead-legend,html body .lead-submission-fields label{color:var(--ink)}
+html body .lead-result p{color:var(--muted)}
+html body .seller-intro{background:var(--scene-dark);color:var(--scene-text)}
+html body .seller-intro-art:after{background:linear-gradient(90deg,#25252055,transparent 48%),linear-gradient(0deg,#25252030,transparent)}
+html body .seller-intro .seller-caption{color:var(--scene-accent)}
+html body .walk-intro{background:#f0ece4}
+html body .walk-route{background:#f6f3ec;border-color:var(--scene-line)}
+html body .walk-guide-cta{background:var(--scene-dark)}
+html body .passport-lead{background:var(--scene-dark);color:var(--scene-text)}
+html body .passport-heading h1 em{color:var(--scene-accent)}
+html body .passport-heading>div>p{color:var(--scene-muted)}
+html body [data-area-guide] .day-journey{background:var(--paper);color:var(--ink)}
+html body [data-area-guide] .day-journey h2,html body [data-area-guide] .day-journey .journey-eyebrow{color:var(--ink)}
+html body [data-area-guide] .journey-nav{background:rgba(246,243,236,.97);border-color:var(--scene-line)}
+html body [data-area-guide] .journey-nav a{color:var(--muted)}
+html body [data-area-guide] .journey-nav a[aria-current=location]{color:var(--ink);border-color:var(--scene-accent-dark)}
+html body [data-area-guide] .journey-chapter:not([data-has-visual]){background:#f0ebe2;color:var(--ink)}
+html body [data-area-guide] .journey-chapter[data-has-visual]{background:var(--scene-dark);color:var(--scene-text)}
+html body [data-area-guide] .journey-chapter[data-has-visual]::after{background:linear-gradient(0deg,rgba(21,21,19,.94),rgba(21,21,19,.69) 29%,rgba(21,21,19,.19) 72%,rgba(21,21,19,.03))}
+html body [data-area-guide] .journey-chapter[data-has-visual] .chapter-body b{color:var(--scene-accent)}
+html body [data-area-guide] .journey-image-caption{background:#22221f88;color:var(--scene-text);border-color:#ffffff20}
+html body [data-area-guide] .journey-arrival:not([data-has-visual]){background:var(--scene-dark);color:var(--scene-text)}
+html body .destination-practical{background:var(--paper);color:var(--ink)}
+html body .destination-practical h2,html body .destination-practical h3,html body .destination-text-link{color:var(--ink)}
+html body .destination-day .destination-nav{background:rgba(34,33,30,.91);border-color:#ffffff20}
+html body .destination-day .destination-nav a{color:var(--scene-muted)}
+html body .destination-day .destination-nav a[aria-current=location]{color:var(--scene-accent);border-color:var(--scene-accent)}
+/* Map: let the miniature landscape and its landmark colours do the work. */
+html body .play-atlas{background:linear-gradient(145deg,#32302b,#26251f 65%,#22221f);color:var(--scene-text)}
+html body .play-intro h1,html body .play-note h2{color:var(--scene-text)}
+html body .play-intro p,html body .play-note p[data-map-description],html body .play-note-footer p,html body .play-caption,html body .geo-map-legend span{color:var(--scene-muted)}
+html body .play-kicker,html body .play-title-note,html body .geo-place-menu>h2{color:var(--scene-accent)}
+html body .play-board{background:var(--scene-dark);border-color:#d8d1c53b;box-shadow:none}
+html body .play-note{background:linear-gradient(130deg,#393831,#24231f 72%);border-color:#d8d1c536}
+html body .geo-note-visual{background:radial-gradient(ellipse at 45% 45%,#5c584f,#292822 78%)}
+html body .play-views{background:#24231f;border-color:#ffffff27}
+html body .play-views button{color:var(--scene-muted)}
+html body .play-views button[aria-pressed=true],html body .play-drill{background:var(--scene-accent);color:var(--scene-accent-ink);border-color:var(--scene-accent)}
+html body .play-views button:not([aria-pressed=true]):hover{background:#49463f;color:var(--scene-text)}
+html body .play-note .play-guide-link{background:var(--scene-accent);color:var(--scene-accent-ink);border-color:var(--scene-accent)}
+html body .play-note:has(.play-drill:not([hidden])) .play-guide-link,html body .play-note .play-save{background:transparent;color:var(--scene-text);border-color:#d8d1c567}
+html body .play-note:has(.play-drill:not([hidden])) .play-guide-link:hover,html body .play-note .play-save:hover{background:#48463e}
+html body .play-note .play-save[aria-pressed=true]{background:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .play-index-link,html body .play-note-footer a{color:var(--scene-accent);border-color:#d8d1c567}
+html body .geo-day-route:before{border-color:#d8d1c58a}
+html body .geo-day-route li:before{background:#34322b;border-color:var(--scene-accent);box-shadow:0 0 0 3px #34322b}
+html body .geo-place-menu .play-place-list button{background:#35342e;color:var(--scene-muted);border-color:#ffffff28}
+html body .geo-place-menu .play-place-list button[aria-pressed=true]{background:var(--scene-accent);color:var(--scene-accent-ink);border-color:var(--scene-accent)}
+html body .geo-place-marker .geo-label{background:#252520de;color:#fffdf7}
+html body .geo-place-marker.is-selected .geo-label{background:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .map-flyover,.geo-directory-art,.atlas-destination-thumb{background-color:#312f29}
+@media(max-width:760px){
+ html body .journey-scene::after{background:linear-gradient(0deg,rgba(24,23,20,.94),rgba(24,23,20,.72) 33%,rgba(24,23,20,.11) 82%)}
+ html body .experience-threshold::before{background:linear-gradient(0deg,rgba(24,23,20,.97),rgba(24,23,20,.75) 36%,rgba(24,23,20,.1) 81%)}
+}
+@media print{html body .content-hero,html body .passport-lead,html body .seller-intro,html body .play-atlas{background:white;color:black}}
+
+html body .content-hero .eyebrow,html body .section.dark .eyebrow,html body .journey-host .eyebrow{color:var(--scene-accent)}
+html body .cinema-veil{background:linear-gradient(90deg,#161612dd 0%,#16161291 28%,#16161220 63%,transparent 85%),linear-gradient(0deg,#151511d9 0%,#15151118 22%,transparent 60%),linear-gradient(180deg,#1515113d,transparent 23%)}
+html body .cinema-top a{background:#25241fb8;border-color:#e6dfd357;color:var(--scene-text)}
+html body .cinema-top a:hover{background:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .cinema-bottom{background:linear-gradient(0deg,#181713c9,transparent)}
+html body .cinema-copy .finder{background:#f6f1e7eb;color:var(--scene-ink)}
+html body .cinema-copy .finder .btn{background:var(--scene-accent);color:var(--scene-accent-ink)}
+html body .seller-option input:checked+span{background:var(--scene-ink);border-color:var(--scene-ink);color:var(--scene-text);box-shadow:inset 0 -2px 0 var(--scene-accent)}
+html body .destination-save{background:#2525209c}
+html body .destination-save[aria-pressed=true]{background:var(--scene-accent);color:var(--scene-accent-ink)}
+@media(max-width:700px){html body .cinema-veil{background:linear-gradient(0deg,#181713ed 0%,#181713a9 32%,#1817133b 66%,transparent 100%),linear-gradient(90deg,#18171360,transparent 70%)}}

@@ -3,10 +3,10 @@ const root=document.querySelector('[data-play-atlas]');if(!root)return;
 const q=(s,r=root)=>r.querySelector(s),qa=(s,r=root)=>[...r.querySelectorAll(s)];
 let config;try{config=JSON.parse(q('[data-play-config]').textContent)}catch(_){return}
 const points=config.points,views=new Map(config.views.map(v=>[v.id,v])),frame=q('[data-map-frame]');
-const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',surface:'[data-map-surface]',mode:'[data-geo-mode-note]'};
+const selectors={controls:'[data-play-controls]',list:'[data-play-list]',name:'[data-map-name]',type:'[data-map-type]',desc:'[data-map-description]',guide:'[data-map-guide]',drill:'[data-map-drill]',source:'[data-map-source]',save:'[data-map-save]',status:'[data-map-status]',enlarge:'[data-map-enlarge]',poster:'[data-map-poster]',noteModel:'[data-note-model]',category:'[data-map-category]',map:'[data-geo-map]',loading:'[data-geo-loading]',orientation:'[data-geo-orientation]',surface:'[data-map-surface]',mode:'[data-geo-mode-note]',day:'[data-map-day]'};
 const el=Object.fromEntries(Object.entries(selectors).map(([k,s])=>[k,q(s)]));if(Object.values(el).some(x=>!x))return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let currentView='dallas',currentPoint='downtown-dallas',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,aerialMode=false,layoutFrame=0,loadTimer=0;
+let currentView='metro',currentPoint='mckinney',map=null,ready=false,markerSet=[],contextSet=[],overhead=reduce,aerialMode=false,layoutFrame=0,loadTimer=0;
 const asset='../assets/atlas/geo/';
 function rowSave(slug){if(!slug)return null;return [...document.querySelectorAll('[data-atlas-list] [data-save]')].find(b=>b.dataset.save===slug)||null}
 function syncSave(){const p=points[currentPoint],button=rowSave(p?.guide);el.save.hidden=!button;if(button){const on=button.getAttribute('aria-pressed')==='true';el.save.setAttribute('aria-pressed',String(on));q('span',el.save).textContent=on?'Guide saved':'Save guide';el.save.setAttribute('aria-label',on?'Remove '+(button.dataset.name||'area')+' from saved guides':'Save '+(button.dataset.name||'area')+' guide')}}
@@ -15,18 +15,18 @@ function arrow(parent){const a=document.createElement('span');a.setAttribute('ar
 function markCurrent(){
  for(const b of qa('[data-map-point]')){const yes=b.dataset.mapPoint===currentPoint&&b.closest('[data-map-view]')?.dataset.mapView===currentView;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes))}
  for(const b of qa('[data-map-choice]'))b.setAttribute('aria-pressed',String(b.dataset.mapChoice===currentPoint&&b.closest('[data-map-place-list]')?.dataset.mapPlaceList===currentView));
- for(const m of markerSet){const yes=m.id===currentPoint;m.button.classList.toggle('is-selected',yes);m.button.setAttribute('aria-pressed',String(yes));m.button.style.zIndex=yes?'20':m.point.landmark!=null?'10':'12'}
+ for(const m of markerSet){const yes=m.id===currentPoint;m.button.classList.toggle('is-selected',yes);m.button.setAttribute('aria-pressed',String(yes));m.button.style.zIndex=yes?'20':(m.point.landmark!=null||m.point.model)?'10':'12'}
  if(ready&&map.getLayer('zones-selected'))map.setFilter('zones-selected',['==',['get','id'],currentPoint]);
  scheduleLayout()
 }
 function show(id,options={}){const p=points[id],view=views.get(currentView);if(!p||!view.markers.includes(id))return;currentPoint=id;markCurrent();
- el.name.textContent=p.name;el.type.textContent=p.type;el.desc.textContent=p.desc;el.category.textContent=config.categories[p.category];el.category.style.setProperty('--zone',p.color);
+ el.name.textContent=p.name;el.type.textContent=p.type;el.desc.textContent=p.desc;el.category.textContent=config.categories[p.category];el.category.style.setProperty('--zone',p.color);el.day.replaceChildren(...(p.day||[]).map(stop=>{const li=document.createElement('li');li.textContent=stop;return li}));
  const localModel=p.guide==='downtown-dallas'&&id!=='downtown-dallas'&&id!=='dallas-cluster'&&p.landmark!=null;
- el.noteModel.hidden=!localModel;el.poster.hidden=localModel;
- if(localModel){setModel(el.noteModel,p,id);el.noteModel.setAttribute('aria-label',p.detail+' illustration')}else if(el.poster.getAttribute('src')!==p.poster)el.poster.setAttribute('src',p.poster);
- el.guide.href=p.guide+'/';el.guide.textContent=p.guideText||'Explore the neighborhood';arrow(el.guide);
+ el.noteModel.hidden=!localModel;el.poster.hidden=localModel;el.poster.onerror=null;
+ if(localModel){setModel(el.noteModel,p,id);el.noteModel.setAttribute('aria-label',p.detail+' illustration')}else {el.poster.onerror=()=>{if(currentPoint!==id||!p.model)return;el.poster.hidden=true;el.noteModel.hidden=false;setModel(el.noteModel,p,id);el.noteModel.setAttribute('aria-label',p.detail+' illustration')};if(el.poster.getAttribute('src')!==p.poster)el.poster.setAttribute('src',p.poster);else if(el.poster.complete&&!el.poster.naturalWidth&&p.model)el.poster.onerror()}
+ el.guide.href=p.guide+'/';el.guide.textContent=p.guideText||'Spend a day';arrow(el.guide);
  el.source.href=p.source;el.drill.hidden=!p.drill;
- if(p.drill){el.drill.dataset.mapDrill=p.drill;el.drill.textContent=p.drill==='downtown'?'Explore downtown':'Explore Dallas';arrow(el.drill)}
+ if(p.drill){el.drill.dataset.mapDrill=p.drill;el.drill.textContent=p.drill==='downtown'?'Explore downtown':p.drill==='corridor'?'Explore Plano & Frisco':'Explore Dallas';arrow(el.drill)}
  syncSave();el.status.textContent=p.name+' selected. '+p.desc;
  if(options.url!==false)saveUrl();
  if(options.camera&&ready)moveToPoint(p)
@@ -37,7 +37,7 @@ function cameraForView(){
  const adjust=Math.min(.12,Math.max(-1.22,Math.log2(w/930)));
  return {center:c.center,zoom:c.zoom+adjust,pitch:overhead?0:Math.max(26,c.pitch-(w<650?12:0)),bearing:overhead?0:c.bearing}
 }
-function surfaceVisible(id){return id==='regional'||id==='metro'||id==='dallas'&&currentView!=='metro'||id==='downtown'&&currentView==='downtown'}
+function surfaceVisible(id){return id==='regional'||id==='metro'||id==='dallas'&&(currentView==='dallas'||currentView==='downtown')||id==='downtown'&&currentView==='downtown'}
 function refreshSurface(){
  if(!ready)return;
  for(const id of ['regional','metro','dallas','downtown']){
@@ -60,7 +60,7 @@ function animateView(initial=false){if(!ready)return;
 }
 function moveToPoint(p){if(!ready)return;const pt=map.project(p.coordinate),w=frame.clientWidth,h=frame.clientHeight;
  // The camera moves only enough to comfortably frame a chosen destination.
- const base=cameraForView();const zoom=Math.min(Math.max(map.getZoom(),base.zoom+.18),base.zoom+1.0);
+ const base=cameraForView();const zoom=Math.min(Math.max(map.getZoom(),p.guide==='legacy-west'||p.guide==='shops-at-legacy'?13.3:base.zoom+.18),p.guide==='legacy-west'||p.guide==='shops-at-legacy'?13.8:base.zoom+1.0);
  if(reduce)map.jumpTo({center:p.coordinate,zoom});else map.easeTo({center:p.coordinate,zoom,duration:750,padding:{top:25,bottom:45,left:0,right:0},essential:false})
 }
 function setView(id,selected,url=true){const v=views.get(id);if(!v)return;currentView=id;q('span',el.orientation).textContent=v.label;
@@ -75,12 +75,12 @@ function scheduleLayout(){if(!ready||layoutFrame)return;layoutFrame=requestAnima
 function layoutLabels(){
  if(!map)return;
  const w=frame.clientWidth,h=frame.clientHeight,wide=w>660,icons=[],labels=[];
- const ranked=[...markerSet].sort((a,b)=>((b.id===currentPoint?100:0)+(b.point.landmark!=null?10:0))-((a.id===currentPoint?100:0)+(a.point.landmark!=null?10:0)));
+ const ranked=[...markerSet].sort((a,b)=>((b.id===currentPoint?100:0)+(b.point.landmark!=null||b.point.model?10:0))-((a.id===currentPoint?100:0)+(a.point.landmark!=null||a.point.model?10:0)));
  const overlap=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
  for(const m of ranked){
   const pt=map.project(m.point.coordinate),selected=m.id===currentPoint;
   m.pt=pt;m.inBounds=pt.x>20&&pt.x<w-20&&pt.y>35&&pt.y<h-18;
-  const hasIcon=m.point.landmark!=null,iw=wide?(selected?148:112):(selected?106:78),ih=iw*(m.point.modelSheet==='downtown'?.88:.67);
+  const hasIcon=m.point.landmark!=null||!!m.point.model,iw=wide?(selected?148:112):(selected?106:78),ih=iw*(m.point.modelSheet==='downtown'?.88:.67);
   const box={l:pt.x-iw/2,r:pt.x+iw/2,t:pt.y-ih-7,b:pt.y+4};
   const canIcon=hasIcon&&m.inBounds&&(selected||!icons.some(b=>overlap(box,b)));
   m.button.classList.toggle('geo-icon-hidden',!canIcon);
@@ -91,20 +91,21 @@ function layoutLabels(){
   const candidates=[[0,25],[textW/2+14,0],[-textW/2-14,0],[textW/2+9,25],[-textW/2-9,25],[0,-26],[textW/2+16,-26],[-textW/2-16,-26],[0,46],[textW/2+25,46],[-textW/2-25,46],[0,-48],[0,-66],[textW/2+42,-42],[-textW/2-42,-42],[textW/2+48,45],[-textW/2-48,45],[textW/2+38,-72],[-textW/2-38,-72],[0,70]];
   let winner;
   for(const [x,y] of candidates){const b={l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12};if(b.l<4||b.r>w-4||b.t<3||b.b>h-3)continue;if(![...icons,...labels].some(o=>overlap(b,o))){winner={x,y,b};break}}
-  if(!winner&&(selected||(wide&&m.inBounds))){const x=Math.min(w-textW/2-4,Math.max(textW/2+4,pt.x))-pt.x,y=Math.min(h-15,Math.max(15,pt.y+25))-pt.y;winner={x,y,b:{l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12}}}
+  if(!winner&&selected&&m.inBounds){const x=Math.min(w-textW/2-4,Math.max(textW/2+4,pt.x))-pt.x,y=Math.min(h-15,Math.max(15,pt.y+25))-pt.y;winner={x,y,b:{l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12}}}
   m.button.classList.toggle('geo-label-hidden',!winner);
   if(!winner)m.button.classList.remove('geo-leader-visible');if(winner){m.button.style.setProperty('--label-x',winner.x+'px');m.button.style.setProperty('--label-y',winner.y+'px');const d=Math.hypot(winner.x,winner.y);m.button.style.setProperty('--leader-width',Math.max(0,d-10)+'px');m.button.style.setProperty('--leader-angle',Math.atan2(winner.y,winner.x)+'rad');m.button.classList.toggle('geo-leader-visible',Math.abs(winner.x)>25||Math.abs(winner.y)>37);labels.push(winner.b)}
  }
 }
 function setModel(model,p,id){
+ for(const cls of [...model.classList])if(cls.startsWith('geo-model-'))model.classList.remove(cls);model.classList.toggle('geo-destination-model',!!p.model);if(p.model)model.classList.add('geo-model-'+p.model);
  model.classList.toggle('geo-downtown-model',p.modelSheet==='downtown');model.classList.toggle('geo-bottom-cell',p.modelSheet==='downtown'&&p.landmark>=3);model.classList.toggle('geo-addison-model',id==='addison');
- model.style.setProperty('--cell-x',(p.landmark%3)*50+'%');model.style.setProperty('--cell-y',Math.floor(p.landmark/3)*(p.modelSheet==='downtown'?100:50)+'%')
+ if(!p.model)model.style.setProperty('--cell-x',(p.landmark%3)*50+'%');model.style.setProperty('--cell-y',Math.floor(p.landmark/3)*(p.modelSheet==='downtown'?100:50)+'%')
 }
 function makeMarkers(){
  for(const m of [...markerSet,...contextSet])m.marker.remove();markerSet=[];contextSet=[];
  const view=views.get(currentView);
  for(const id of view.markers){const point=points[id],button=document.createElement('button');button.type='button';button.className='geo-place-marker';button.dataset.geoPoint=id;button.setAttribute('aria-label',point.name);button.setAttribute('aria-pressed','false');button.style.setProperty('--zone',point.color);
-  if(point.landmark!=null){const model=document.createElement('span');model.className='geo-maquette';model.setAttribute('aria-hidden','true');setModel(model,point,id);button.append(model)}
+  if(point.landmark!=null||point.model){const model=document.createElement('span');model.className='geo-maquette';model.setAttribute('aria-hidden','true');setModel(model,point,id);button.append(model)}
   const leader=document.createElement('span');leader.className='geo-leader';leader.setAttribute('aria-hidden','true');button.append(leader);const dot=document.createElement('span');dot.className='geo-pin';dot.setAttribute('aria-hidden','true');button.append(dot);
   const label=document.createElement('span');label.className='geo-label';label.textContent=point.label;button.append(label);
   button.addEventListener('click',e=>{e.stopPropagation();choose(id)});
@@ -116,7 +117,7 @@ function makeMarkers(){
  for(const [label,coord] of config.contextLabels[currentView]||[]){const span=document.createElement('span');span.className='geo-context';span.textContent=label;span.setAttribute('aria-hidden','true');const marker=new maplibregl.Marker({element:span,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(coord).addTo(map);contextSet.push({marker})}
  scheduleLayout()
 }
-function fallback(){clearTimeout(loadTimer);if(map){try{map.remove()}catch(_){}map=null}ready=false;frame.classList.remove('geo-ready');el.map.hidden=true;el.loading.hidden=true;el.orientation.hidden=true;el.mode.hidden=false;el.mode.textContent=aerialMode?'Aerial map':'Illustrated map';for(const n of qa('[data-map-view]')){const id=n.dataset.mapView;const im=q('image',n);if(im&&config.aerial[id])im.setAttribute('href',asset+(aerialMode?config.aerial[id].file:config.aerial[id].renderFile))}el.enlarge.textContent='Enlarge map';el.enlarge.setAttribute('aria-pressed','false');setView(currentView,currentPoint,false)}
+function fallback(){clearTimeout(loadTimer);if(map){try{map.remove()}catch(_){}map=null}ready=false;frame.classList.remove('geo-ready');el.map.hidden=true;el.loading.hidden=true;el.orientation.hidden=true;el.mode.hidden=false;el.mode.textContent=aerialMode?'Aerial map':'Illustrated map';for(const n of qa('[data-map-view]')){const id=n.dataset.mapView;const im=q('image',n);const layer=config.aerial[id==='corridor'?'metro':id];if(im&&layer)im.setAttribute('href',asset+(aerialMode?layer.file:layer.renderFile))}el.enlarge.textContent='Enlarge map';el.enlarge.setAttribute('aria-pressed','false');setView(currentView,currentPoint,false)}
 function initGeo(){
  if(!window.maplibregl){fallback();return}
  el.map.hidden=false;el.loading.hidden=false;
@@ -153,8 +154,8 @@ const list=document.querySelector('[data-atlas-list]');if(list&&'MutationObserve
 addEventListener('storage',()=>setTimeout(syncSave,0));
 el.enlarge.addEventListener('click',()=>{if(ready){overhead=!overhead;el.enlarge.setAttribute('aria-pressed',String(overhead));el.enlarge.textContent=overhead?'3D view':'Overhead';const v=cameraForView();if(reduce)map.jumpTo({pitch:v.pitch,bearing:v.bearing});else map.easeTo({pitch:v.pitch,bearing:v.bearing,duration:650,essential:false});return}
  const yes=frame.dataset.enlarged!=='true';frame.dataset.enlarged=String(yes);el.enlarge.setAttribute('aria-pressed',String(yes));el.enlarge.textContent=yes?'Fit map':'Enlarge map';frame.scrollLeft=yes?Math.max(0,(frame.scrollWidth-frame.clientWidth)/2):0});
-el.surface.addEventListener('click',()=>{if(!ready)return;aerialMode=!aerialMode;refreshSurface();saveUrl();el.status.textContent=aerialMode?'Source aerial imagery shown.':'Illustrated landscape shown.'});
+el.surface.addEventListener('click',()=>{aerialMode=!aerialMode;if(!ready){fallback();saveUrl();return;}refreshSurface();saveUrl();el.status.textContent=aerialMode?'Source aerial imagery shown.':'Illustrated landscape shown.'});
 q('[data-reset-camera]').addEventListener('click',()=>{if(ready)animateView()});
-let wanted='dallas',place,lightweight=false;try{const u=new URL(location.href);if(views.has(u.searchParams.get('map')))wanted=u.searchParams.get('map');place=u.searchParams.get('place');aerialMode=u.searchParams.get('surface')==='aerial';lightweight=u.searchParams.get('lightweight')==='1'}catch(_){}
+let wanted='metro',place,lightweight=false;try{const u=new URL(location.href);if(views.has(u.searchParams.get('map')))wanted=u.searchParams.get('map');place=u.searchParams.get('place');aerialMode=u.searchParams.get('surface')==='aerial';lightweight=u.searchParams.get('lightweight')==='1'}catch(_){}
 el.controls.hidden=false;el.list.hidden=false;setView(wanted,place,false);syncSave();if(lightweight)fallback();else initGeo();
 })();
