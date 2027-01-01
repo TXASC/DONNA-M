@@ -1,0 +1,20 @@
+# Mallory: a journey, not a collection of landing pages
+
+Review only. This integration branch combines the rendered-atlas proposal with the editorial draft, without publishing or changing the existing public preview, lead collection, external forms, privacy or indexing. The two original pull requests remain separate and unmodified.
+
+## Guest-first design
+
+- A visitor can arrive anywhere. Give them the useful answer first, a direct path to practical tools and an optional deeper experience; never force a film, a scroll sequence, a contact form or a return to the home page.
+- Connect scenes through local visual continuity. The opening film, district story, actual records, house walk and contact invitation should feel like adjoining rooms. Use the relevant existing cinematic imagery for the closing scene, where there is one; retain readable landscape and gentle gradients instead of floating card stacks.
+- Direct navigation to Home Check, My Home, Selling, Buying, Walk a Home, Neighborhoods, About, and the existing contact route on all 33 pages. The mobile Menu and local Jump to menu work independently with native anchors, generous hit targets and Escape support. The Walk a Home tour retains its own sticky scene navigation. Film pages offer Skip to guide.
+- No numbering decoration, banner advertising, self-triggered contact pop-ups, new motion-heavy library, or additional artificial urgency. Short labels, clear surfaces and a single primary action in context. Optional secondary routes are honest and useful.
+- The same exact four local geographic renders and MapLibre overlay remain in the combined review. Aerial comparison and lightweight fallback remain. No claims that generated roofs, streets or houses are actual listings. The original map, cinema and property tool logic remains intact.
+- The neighborhood guide content is sourced from PR #2's exact editorial draft; preserve all nine Downtown districts and the research ledger. Mallory must approve unresolved neighborhood identity, affiliation and descriptions before publication. Do not run tools/build.py.
+- Proposal for a practical lead path: the atlas exposes a direct invitation to discuss saved neighborhoods, carrying only explicitly selected, whitelisted area names locally to the existing draft conversation. No contact data is captured or sent in this preview; the existing lead form remains a fictional demonstration. A live consent-based intake endpoint, routing, privacy and delivery verification are a separate launch gate, not implied by the UI.
+
+## Acceptance for the review build
+
+- All 33 index pages: link graph, fragments, local media, form identifiers and existing scripts checked against actual Git tree; 1,227 local links, 325 fragment references, 319 media/script references; 732 pre-existing heading/paragraph passages preserved. Three previously unresolved anchor targets repaired (Home Check sample/search and My Home service dialog).
+- Verified native link routes and exact editorial ledger. Node syntax check and mocked DOM assertions for saved-area handoff, duplicates/invalid slugs, clear state, unrelated intent, menu accessibility, service dialog. No new data APIs, network calls or media generation.
+- Physical iPhone and deployed browser testing still owed. Check 390px and 430px iPhone Safari and 1440px desktop: open the menu from mid-film, skip to guide, jump to Downtown districts, return to map and compare render/aerial, select and discuss saved areas, enter address, inspect sample, follow Buying to the house tour, log fictional service, use a seller plan without losing figures, and complete the fictional contact flow. Confirm reduced-motion/keyboard and no horizontal overflow. Check visually and record Lighthouse/real-device speed before launch; do not assert measured performance from static analysis.
+- First success target: 10 average daily visitors. Track unique visitors, useful tool completions and qualified opt-in inquiries separately once legitimate analytics/intake are authorized. No conversion quotas, forced signup or fabricated engagement.
