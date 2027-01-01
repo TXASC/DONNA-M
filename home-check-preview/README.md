@@ -10,3 +10,12 @@ Read-only review sample. No live property lookup, lead submission, CRM integrati
 
 ## Motion revision
 The second review introduces paired elevated and street-level original renderings for each place, an authored distance-map WebGL camera, scroll-synchronized chapter transitions, native scrolling with skip links, gallery perspective transitions, and a coordinated dark/cream/champagne instrument theme throughout. The source reference videos' playback buffered; the verified Gauhar poster and both actual 3D scroll/walkthrough titles informed the scene-led direction. This is an image-based 2.5D demonstration, not a reconstructed survey-accurate 3D model or continuous captured flight. All user inputs remain local to the browser.
+
+
+## Editing the site (January 2027 rebuild)
+
+- Neighborhood words, stops and facts live in `tools/places.py`. Run `python3 tools/build.py` after any edit. Do not hand-edit `neighborhoods/*/index.html`; the build overwrites them.
+- The shared banner, footer, notices and page descriptions live in `tools/build.py`.
+- `assets/lights.js` is the street banner, the loading house and the 22 windows. `assets/flyover.js` is the aerial map. `assets/address-search.js` is Home Check.
+- Launch: fill in `BROKER` and `IABS` in `tools/build.py`, connect the contact form, set up an Esri basemap account for the aerial imagery, then run `python3 tools/build.py --site https://YOURDOMAIN`. That removes the hide-from-Google tag and writes the sitemap. `_headers` and `404.html` are for Cloudflare.
+- The HeyGen film is no longer used on any page because of its watermark. The file is still in `assets/`.
