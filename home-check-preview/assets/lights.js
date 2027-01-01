@@ -1,45 +1,9 @@
 /* Lights on: the shared signature of the site.
-   1. A street along the banner. The sky follows Dallas time and a trolley crosses as you scroll, lighting each house it passes.
    2. Porch: a small house used wherever something is really loading. Each window is one real step.
    3. Windows: the neighborhoods you have explored, kept in this browser only. */
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NS='http://www.w3.org/2000/svg';
-const sky=document.documentElement.dataset.sky||'golden';
-
-/* ---------- the street ---------- */
-const host=$('.nav');
-if(host){
- const street=document.createElement('div');street.className='street';street.setAttribute('aria-hidden','true');host.append(street);
- let homes=[],trolley=null,width=0,frame=0;
- const H=34;
- // fixed pattern so the street is the same street on every page
- const plan=[0,2,1,3,0,1,4,2,0,3,1,2,4,0,1,3,2,0,4,1];
- const win=(x,y,w=4,h=5)=>`<rect class="w" x="${x}" y="${y}" width="${w}" height="${h}" rx=".5"/>`;
- const kinds=[
-  {w:58,d:`<path d="M2 34V20L14 12H46L56 20V34Z"/><path d="M40 13V8H44V13Z"/>`,l:win(9,23)+win(17,23)+win(41,23,6)+`<rect class="w door" x="29" y="23" width="5" height="11"/>`},
-  {w:42,d:`<path d="M3 34V14L21 3L39 14V34Z"/>`,l:win(9,15)+win(28,15)+win(9,25)+win(28,25)+`<rect class="w door" x="18" y="24" width="5" height="10"/>`},
-  {w:70,d:`<path d="M2 34V22L18 10L34 22H62L68 27V34Z"/>`,l:win(10,23)+win(19,23)+win(40,26,5,4)+win(49,26,5,4)+`<rect class="w door" x="27" y="24" width="5" height="10"/>`},
-  {w:36,d:`<path d="M4 34V9H32V34Z"/><path d="M2 9H34V6H2Z"/>`,l:win(8,13)+win(16,13)+win(24,13)+win(8,23,6,7)+win(22,23,6,7)},
-  {w:26,tree:1,d:`<path d="M12 34V24H14V34Z"/><circle cx="13" cy="17" r="9"/><circle cx="7" cy="20" r="6"/><circle cx="19" cy="20" r="6"/>`,l:''}];
- function build(){
-  const now=Math.round(host.clientWidth);if(now===width)return;width=now;
-  let x=-8,i=0,out='';homes=[];
-  while(x<width+40){const k=kinds[plan[i%plan.length]];out+=`<g class="${k.tree?'tree':'home'}" transform="translate(${x} 0)">${k.d}${k.l}</g>`;if(!k.tree)homes.push(x+k.w/2);x+=k.w+(k.tree?2:9);i++}
-  street.innerHTML=`<svg xmlns="${NS}" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}">${out}<path class="rail" d="M0 33.5H${width}"/><g class="trolley"><path class="body" d="M0 30V20Q0 17 3 17H39Q42 17 42 20V30Z"/><path class="top" d="M4 17L8 13.5H34L38 17Z"/><path class="lamp" d="M42 23L62 20V31L42 27Z"/>${[4,11,18,25,32].map(a=>`<rect class="tw" x="${a}" y="20" width="5" height="5" rx=".6"/>`).join('')}<circle cx="9" cy="31" r="2.6"/><circle cx="33" cy="31" r="2.6"/></g></svg>`;
-  homes=homes.map((c,n)=>({x:c,g:$$('.home',street)[n]}));trolley=$('.trolley',street);move();
- }
- function move(){
-  frame=0;const span=document.documentElement.scrollHeight-innerHeight,p=span>40?Math.min(1,Math.max(0,scrollY/span)):0;
-  const at=18+p*(width-86);if(trolley)trolley.setAttribute('transform',`translate(${at.toFixed(1)} 0)`);
-  homes.forEach((h,n)=>h.g.classList.toggle('lit',h.x<at+44||(sky==='night'&&n%3===1)));
- }
- const ask=()=>{if(!frame)frame=requestAnimationFrame(move)};
- addEventListener('scroll',ask,{passive:true});addEventListener('resize',()=>{build();ask()},{passive:true});build();
- if('ResizeObserver' in window)new ResizeObserver(ask).observe(document.body);
-}
-
 /* ---------- the porch: a house that lights up as things arrive ---------- */
 function porch(root,steps){
  const n=steps.length,w=n>3?[24,46,68,90]:[30,56,82];

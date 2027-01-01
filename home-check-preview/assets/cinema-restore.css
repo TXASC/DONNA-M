@@ -1,6 +1,5 @@
-/* Only the two restored film pages use this stylesheet. The newer living
-   header, tax report, and map assets are not modified. */
-.cinema:has([data-video-walk]){--navH:98px}
+/* Shared cinematic controls. Match the actual navigation height. */
+.cinema:has([data-video-walk]){--navH:var(--site-nav-height,72px)}
 .cinema [data-video-walk] .cinema-copy h1,.cinema [data-video-walk] .cinema-copy h2{color:#fff9ef;text-wrap:balance}
 .cinema [data-video-walk] .cinema-copy p{color:#edf1df}
 .cinema [data-video-walk] .cinema-copy .finder{max-width:610px}
@@ -13,7 +12,7 @@
 .cinema-tax .cinema-tax-check{background:#ffc86b;color:#1c2b22;border-color:#ffc86b;min-height:48px}
 .highlands-aerial .fly-copy h2{color:#fffdf5;font-size:clamp(38px,6vw,84px);margin:0 0 12px;text-shadow:0 2px 24px #0007;max-width:16ch}
 @media(max-width:700px),(pointer:coarse){
- .cinema:has([data-video-walk]){--navH:86px}
+ .cinema:has([data-video-walk]){--navH:var(--site-nav-height,68px)}
  .cinema [data-video-walk] .cinema-top{flex-wrap:wrap}
  .cinema [data-video-walk] .cinema-copy h2{font-size:clamp(35px,9.8vw,56px)}
  .cinema-tax .wrap{padding-block:35px;gap:26px}

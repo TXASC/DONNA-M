@@ -1,0 +1,59 @@
+/* The North Texas illustrated atlas. It is an orientation drawing, not a GIS map. */
+.play-atlas{background:linear-gradient(170deg,#f9f5e9 0%,#f2ead9 72%,#e8e5d2);color:#28463b;padding:clamp(30px,4.7vw,62px) 0 32px;overflow:hidden}
+.play-atlas .play-wrap{width:min(1380px,calc(100% - 64px));margin-inline:auto}
+.play-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:25px}
+.play-kicker{display:block;color:#977349;letter-spacing:.12em;font-weight:750;font-size:11px;margin-bottom:8px;text-transform:uppercase}
+.play-intro h1{font-size:clamp(42px,5.4vw,74px);letter-spacing:-.06em;line-height:1.02;margin:0 0 9px;color:#253e32;max-width:24ch}
+.play-intro p{color:#627061;font-size:clamp(14px,1.5vw,18px);max-width:66ch}
+.play-index-link{flex:none;display:inline-flex;gap:10px;align-items:center;min-height:44px;font-size:13px;font-weight:650;text-decoration:none;border-bottom:1px solid #a3a889;color:#29483b}
+.play-index-link:hover{text-decoration:underline;text-underline-offset:4px}
+.play-controls{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.play-views{display:flex;align-items:center;gap:5px;padding:4px;background:#e6e2cf;border:1px solid #c3c8ad;border-radius:28px}
+.play-views button{border:0;background:none;color:#65715d;min-height:42px;padding:9px 24px;border-radius:25px;font:650 13px/1.1 var(--sans);transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap}
+.play-views button[aria-pressed=true]{background:#315b4a;color:#fff9e9;box-shadow:0 4px 11px #28443328}
+.play-views button:not([aria-pressed=true]):hover{background:#f6f0de;color:#264939}
+.play-help{color:#79836e;font-size:13px}
+.play-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,285px);gap:17px;align-items:stretch;padding:12px;background:#fbf6e8;border:1px solid #c9c8ae;border-radius:15px;box-shadow:0 8px 38px #43503918,0 1px 0 #fff inset;overflow:hidden}
+.play-map-frame{position:relative;min-width:0;background:#dce1bb;border:1px solid #b8c5ac;border-radius:11px;overflow:hidden;align-self:start;box-shadow:0 4px 10px #535e3617 inset;scrollbar-color:#93a58b #dbe0c3}
+.play-map-scene{min-width:0;animation:play-scene-in .26s ease both}
+@keyframes play-scene-in{from{opacity:.25;transform:scale(.986)}to{opacity:1;transform:none}}
+.play-map-art{display:block;width:100%;height:auto;aspect-ratio:1000/710}
+.play-atlas [hidden]{display:none!important}
+.play-spot{cursor:pointer;outline:none;transition:filter .17s ease}
+.play-spot .spot-label-bg{transition:fill .18s,stroke .18s;stroke:#e5dcc0;stroke-width:1}
+.play-spot .spot-halo{transition:fill .18s,opacity .18s;stroke:none}
+.play-spot:hover .spot-halo,.play-spot:focus-visible .spot-halo,.play-spot.is-selected .spot-halo{fill:#f2c574;opacity:.95;stroke:#a67a3b;stroke-width:2}
+.play-spot:hover .spot-label-bg,.play-spot:focus-visible .spot-label-bg,.play-spot.is-selected .spot-label-bg{fill:#315b4a;opacity:1;stroke:#315b4a;stroke-width:1.4}
+.play-spot:hover .spot-label,.play-spot:focus-visible .spot-label,.play-spot.is-selected .spot-label{fill:#fff9e8}
+.play-spot:focus-visible{filter:drop-shadow(0 0 3px #6d793b)}
+.play-note{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(18px,2vw,28px);background:linear-gradient(155deg,#e3e7d7,#f0ebd9);border-radius:10px;position:relative;border:1px solid #bec9af;box-shadow:0 3px 12px #4f5b3311 inset}
+.play-note-top{display:flex;flex-wrap:wrap;flex-direction:column;gap:11px;margin-bottom:18px}
+.play-title-note{font-size:11px;color:#6e7d65;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+.play-badge{color:#38705c;font-size:12px;line-height:1.4}
+.play-note h2{font-size:clamp(28px,3.1vw,44px);line-height:1.06;letter-spacing:-.04em;margin:0 0 13px;color:#274b3d;max-width:14ch;overflow-wrap:normal}
+.play-note h2:focus{outline:none}
+.play-note p[data-map-description]{font-size:15px;line-height:1.6;color:#526650;margin:0 0 21px}
+.play-note-actions{display:grid;align-items:stretch;gap:7px;margin-bottom:18px}
+.play-drill,.play-guide-link,.play-save{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;border-radius:4px;padding:10px 13px;font:650 13px/1.3 var(--sans);text-decoration:none}
+.play-drill{background:#edc887;border:1px solid #c59c57;color:#2b4938}
+.play-drill:hover{background:#f7dca4}
+.play-guide-link{background:#315b4a;border:1px solid #315b4a;color:#fff9e8}
+.play-guide-link:hover{background:#234d3d}
+.play-save{background:transparent;color:#315b4a;border:1px solid #9cb095;justify-content:flex-start}
+.play-save svg{width:15px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
+.play-save[aria-pressed=true]{background:#d3e0c7;border-color:#819e7d}
+.play-save[aria-pressed=true] svg{fill:#9cb787}
+.play-note-footer{border-top:1px solid #9bac8a61;padding-top:10px}
+.play-note-footer a{display:inline-flex;align-items:center;gap:7px;min-height:44px;text-underline-offset:3px;color:#55705b;font-size:12px;font-weight:650}
+.play-note-footer p{font-size:11px;line-height:1.45;color:#6a7762}
+.play-list{padding:14px 0 0}
+.play-place-list{display:flex;gap:5px 8px;flex-wrap:wrap;align-items:center}
+.play-place-list button{display:inline-flex;gap:7px;align-items:center;background:#f7f2e3;border:1px solid #c6c7ad;color:#48604c;border-radius:5px;padding:5px 12px;min-height:40px;font:620 12px/1.25 var(--sans)}
+.play-place-list button:hover,.play-place-list button[aria-pressed=true]{border-color:#486b54;background:#d8e2ca;color:#264b3a}
+.play-caption{font-size:12px;color:#6c7863;margin-top:14px;line-height:1.55}
+.play-enlarge{display:none}
+.play-atlas button:focus-visible,.play-atlas a:focus-visible{outline:3px solid #af7843;outline-offset:3px}
+@media(max-width:1000px){.play-atlas .play-wrap{width:calc(100% - 42px)}.play-board{grid-template-columns:minmax(0,1fr) minmax(210px,245px);gap:10px;padding:8px}.play-note{padding:17px}.play-intro h1{font-size:clamp(38px,6vw,65px)}.play-note h2{font-size:clamp(26px,3.7vw,38px)}}
+@media(max-width:760px){.play-atlas .play-wrap{width:calc(100% - 28px)}.play-atlas{padding:27px 0 24px}.play-intro{align-items:flex-start;flex-direction:column;gap:5px;margin-bottom:13px}.play-kicker{font-size:10px;margin-bottom:6px}.play-intro h1{font-size:clamp(37px,9.8vw,54px);max-width:17ch;margin-bottom:7px}.play-intro p{font-size:14px;line-height:1.5}.play-index-link{min-height:35px;font-size:12px}.play-controls{flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:9px}.play-views{width:auto;max-width:100%;padding:3px;gap:2px}.play-views button{padding:7px 14px;min-height:41px;font-size:12px}.play-help{display:none}.play-enlarge{display:inline-flex;align-items:center;min-height:44px;border:0;padding:0 4px;color:#42634f;background:none;text-decoration:underline;text-underline-offset:3px;font-size:12px;white-space:nowrap}.play-board{grid-template-columns:1fr;gap:6px;padding:7px;border-radius:12px}.play-map-frame{overflow:auto}.play-map-frame[data-enlarged=true] .play-map-art{min-width:690px}.play-map-frame[data-enlarged=true]{max-height:540px}.play-note{padding:18px 16px;border-radius:7px}.play-note-top{flex-direction:row;justify-content:space-between;gap:8px;margin-bottom:7px}.play-note h2{font-size:32px;max-width:none;margin-bottom:8px}.play-note p[data-map-description]{font-size:14px;line-height:1.5;margin-bottom:13px}.play-note-actions{grid-template-columns:1fr 1fr;align-items:stretch;gap:6px;margin-bottom:8px}.play-drill:not([hidden]){grid-column:1/-1}.play-note-footer{padding-top:3px}.play-note-footer a{min-height:36px}.play-note-footer p{display:none}.play-list{padding:10px 0 0}.play-place-list{justify-content:flex-start;gap:5px}.play-place-list button{min-height:44px;padding:5px 10px;font-size:12px}.play-caption{font-size:11px;margin-top:12px}}
+@media(max-width:380px){.play-views button{padding-inline:10px}.play-enlarge{font-size:11px}.play-note-actions{grid-template-columns:1fr}.play-drill:not([hidden]){grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.play-map-scene{animation:none}.play-spot,.play-spot *,.play-views button{transition:none!important}}

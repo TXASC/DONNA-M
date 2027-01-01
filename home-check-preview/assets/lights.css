@@ -1,45 +1,34 @@
-/* Lights on: banner street, porch loader, flyover, home check verdict, guides */
+/* Shared glass navigation, porch loader, flyover, Home Check verdict, guides. */
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-:root{--navH:98px;--amber:#ffc86b;--amber-deep:#8a5a12;--night:#0f2027;--roof:#0c1c18;--sky-a:#35314f;--sky-b:#9c5238}
+:root{--site-nav-height:72px;--navH:var(--site-nav-height);--amber:#ffc86b;--amber-deep:#8a5a12;--night:#0f2027;--roof:#0c1c18;--sky-a:#35314f;--sky-b:#9c5238}
 html[data-sky=dawn]{--sky-a:#26405a;--sky-b:#935a50}
 html[data-sky=day]{--sky-a:#17506a;--sky-b:#2c7480}
 html[data-sky=golden]{--sky-a:#35314f;--sky-b:#9c5238}
 html[data-sky=night]{--sky-a:#0b1724;--sky-b:#1f3a46}
-html{scroll-padding-top:112px}
+html{scroll-padding-top:calc(var(--site-nav-height) + 14px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* banner */
-body .nav{height:98px;background:linear-gradient(180deg,var(--sky-a),var(--sky-b) 96%);color:#fffaf0;border:0;box-shadow:0 10px 30px #0b1b1640;backdrop-filter:none;isolation:isolate}
-body .nav .navin{height:66px;position:relative;z-index:3}
-.nav::before{content:"";position:absolute;z-index:-1;border-radius:50%;width:30px;height:30px;top:20px;left:31%;background:#ffe2a6;box-shadow:0 0 26px 12px #ffd48a55}
-html[data-sky=night] .nav::before{width:18px;height:18px;background:#f4ecd4;box-shadow:0 0 18px 4px #f4ecd433}
-html[data-sky=night] .nav::after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 50% 50%,#fff .8px,transparent 1.3px),radial-gradient(circle at 50% 50%,#fffa .6px,transparent 1.1px);background-size:97px 41px,61px 53px;background-position:12px 8px,40px 22px;opacity:.5}
-html[data-sky=day] .nav::before{top:8px;background:#fff0c4}
-html[data-sky=golden] .nav::before,html[data-sky=dawn] .nav::before{top:46px;width:38px;height:38px}
-body .nav .brand,body .nav .brand span,body .nav .navlinks a:not(.btn),body .nav .menu{color:#fffaf0}
-body .nav .brand span{opacity:.9;letter-spacing:.06em;text-transform:none;font-weight:600;font-size:12px}
-body .nav .navlinks a.btn,body .nav .navlinks a.btn[aria-current=page]{background:var(--amber);border-color:var(--amber);color:#1c2b22}
-body .nav .navlinks a.btn:hover{background:#ffdb9a}
+/* Compact shared frosted-glass navigation. No sky, street or decorative strip. */
+body .nav{height:var(--site-nav-height);background:rgba(18,38,30,.96);color:#fffdf6;border:0;border-bottom:1px solid #ffffff24;box-shadow:0 5px 20px #0b1b1626;isolation:isolate}
+@supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){body .nav{background:rgba(18,38,30,.8);backdrop-filter:saturate(125%) blur(18px);-webkit-backdrop-filter:saturate(125%) blur(18px)}}
+body .nav .navin{height:var(--site-nav-height);position:relative;z-index:3;align-items:center}
+body .nav::before,body .nav::after,body .nav .street{display:none!important;content:none!important}
+body .nav .brand,body .nav .brand span,body .nav .navlinks a:not(.btn),body .nav .menu{color:#fffdf6;text-shadow:0 1px 2px #0005}
+body .nav .brand span{opacity:1;letter-spacing:.06em;text-transform:none;font-weight:600;font-size:12px;color:#f4eddd}
+body .nav .navlinks a.btn,body .nav .navlinks a.btn[aria-current=page]{background:#f5d7a1;border-color:#f5d7a1;color:#14271f;text-shadow:none}
+body .nav .navlinks a.btn:hover{background:#ffe5b8}
+body .nav .navlinks a:not(.btn):hover{color:#ffdfaa}
+body .nav a:focus-visible,body .nav .menu:focus-visible{outline:2px solid #ffdfaa;outline-offset:4px}
 body .nav .navlinks .home-nav{border:0;padding:0}
-.street{position:absolute;left:0;right:0;bottom:0;height:34px;z-index:2;overflow:hidden;pointer-events:none}
-.street svg{display:block}
-.street .home>path,.street .tree>*{fill:var(--roof)}
-.street .tree>*{fill:#10271e}
-.street .w{fill:#2b3a38;transition:fill .5s}
-.street .home.lit .w{fill:var(--amber)}
-.street .home.lit .door{fill:#f09a4a}
-.street .rail{stroke:#071410;stroke-width:2}
-.trolley .body{fill:#b23a2c}.trolley .top{fill:#f3e3bd}.trolley .tw{fill:#ffe3a3}.trolley .lamp{fill:#ffe3a3;opacity:.28}.trolley circle{fill:#071410}
+body .cinema{--navH:var(--site-nav-height)}
 @media(min-width:701px){body .navlinks{align-items:center}}
 @media(max-width:700px){
- :root{--navH:86px}body .nav{height:86px}body .nav .navin{height:54px}
- .nav::before{left:58%}
+ :root{--site-nav-height:68px}body .nav{height:var(--site-nav-height)}body .nav .navin{height:var(--site-nav-height)}
  body .nav .menu{min-height:44px;min-width:44px;padding:0 4px}
- body .nav .navlinks{top:86px;background:#122a22;z-index:5}
+ body .nav .navlinks{top:var(--site-nav-height);background:#132d23;z-index:5}
  body .nav .navlinks a:not(.btn){min-height:44px;display:flex;align-items:center}
 }
-
 /* porch loader */
 .porch{display:grid;justify-items:center;gap:12px;color:#fff6e2;text-align:center}
 .porch svg{width:132px;height:auto;overflow:visible}
@@ -56,7 +45,7 @@ body .nav .navlinks .home-nav{border:0;padding:0}
 @keyframes firefly{0%{opacity:0;transform:none}15%{opacity:1}60%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y))}}
 
 /* flyover */
-.fly{position:relative;background:#15261f;color:#fff8ea;min-height:clamp(560px,calc(100svh - 98px),820px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.fly{position:relative;background:#15261f;color:#fff8ea;min-height:clamp(560px,calc(100svh - var(--site-nav-height)),820px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
 .fly-map{position:absolute!important;inset:0;z-index:-3}
 .fly-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;opacity:0}
 .fly.still .fly-still{opacity:1}
@@ -86,7 +75,7 @@ body .nav .navlinks .home-nav{border:0;padding:0}
 .pin.small{min-width:28px;min-height:28px;align-content:end}
 .maplibregl-ctrl-top-right{top:10px!important}
 .maplibregl-ctrl-group button{width:40px!important;height:40px!important}
-@media(max-width:700px){.fly{min-height:calc(100svh - 86px)}.pin:not(.small):not(.on) span{display:none}.fly-copy{padding-bottom:14px}}
+@media(max-width:700px){.fly{min-height:calc(100svh - var(--site-nav-height))}.pin:not(.small):not(.on) span{display:none}.fly-copy{padding-bottom:14px}}
 
 /* guide body */
 .g{background:#fbf8f0;color:#22382c}
