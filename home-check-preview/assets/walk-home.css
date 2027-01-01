@@ -87,3 +87,88 @@
 @media(max-width:360px){.walk-photo-frame figcaption{font-size:11px}.walk-pin{width:44px;height:44px}.walk-dot{width:20px;height:20px}.walk-pin-label{font-size:9px}.walk-main h2{font-size:37px}.walk-looks-title{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.walk-main *{scroll-behavior:auto!important}}
 @media print{html,body{background:white!important}.nav,.footer,.skip,.walk-main>*{display:none!important}.walk-main #questions{display:block!important;background:white!important;padding:0!important}.walk-main #questions .wrap{display:block!important;width:100%!important}.walk-summary-actions,.walk-remove,#walk-notice,#walk-storage-note{display:none!important}.walk-summary h2{color:#111!important;font-size:30px!important}.walk-summary p,.walk-list-question{color:#111!important}.walk-list-area{color:#555!important}}
+
+/* Immersive chapter stage. All guidance belongs to the scene; no separate photo cards.
+   The artwork is a still, with a scroll-linked camera plane and registered hotspots. */
+.walk-scene-nav{display:none}
+.walk-main.walk-immersive{--walk-nav:var(--site-nav-height,72px);--scene-height:calc(100svh - var(--walk-nav))}
+html:has(.walk-main.walk-immersive){scroll-padding-top:var(--site-nav-height,72px)}
+.walk-immersive #walk-guide,.walk-immersive .walk-scene,.walk-immersive #documents,.walk-immersive #questions{scroll-margin-top:0}
+.walk-immersive .walk-intro{height:0;padding:0;overflow:hidden}
+.walk-immersive .walk-route{display:none}
+.walk-immersive .walk-scene{position:relative;height:calc(var(--scene-height) + 32svh);min-height:calc(var(--scene-height) + 32svh);padding:0;border:none;background:#17271f}
+.walk-immersive .walk-scene-inner{position:sticky;top:var(--walk-nav);height:var(--scene-height);min-height:0;width:100%;max-width:none;display:block;margin:0;overflow:hidden;isolation:isolate;background:#1c3025}
+.walk-immersive .walk-photo-frame{position:absolute;inset:0;overflow:hidden;margin:0;z-index:0}
+.walk-immersive .walk-photo-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,20,14,.86) 0%,rgba(9,20,14,.71) 24%,rgba(9,20,14,.25) 53%,transparent 79%),linear-gradient(0deg,rgba(8,19,13,.71) 0%,transparent 40%),linear-gradient(180deg,rgba(8,19,13,.62),transparent 18%);pointer-events:none;z-index:1}
+.walk-immersive .walk-photo{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2/1;transform-origin:0 0;overflow:hidden;isolation:isolate;will-change:transform}
+.walk-immersive .walk-photo img{z-index:-1;pointer-events:none}
+.walk-immersive .walk-photo-frame figcaption{position:absolute;bottom:16px;right:24px;color:#f7f2e3;margin:0;font-size:11px;text-shadow:0 1px 8px #000;z-index:2;pointer-events:none}
+.walk-immersive .walk-dot{width:23px;height:23px}
+.walk-immersive .walk-pin{z-index:2}
+.walk-immersive .walk-pin-label{display:none}
+.walk-immersive .walk-scene-nav{position:absolute;top:16px;left:clamp(24px,4.2vw,76px);right:clamp(24px,4.2vw,76px);display:flex;align-items:center;gap:19px;z-index:3}
+.walk-immersive .walk-scene-nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#f9f5e8;text-shadow:0 1px 5px #101a12;font-size:12px;font-weight:620;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.walk-immersive .walk-scene-nav a[aria-current="step"]{color:#ffdb95;border-color:#ffc86b}
+.walk-immersive .walk-scene-nav a:hover{color:#ffdb95}
+.walk-immersive .walk-scene-nav .walk-scene-questions{margin-left:auto;border-color:transparent}
+.walk-immersive .walk-scene-questions span{font-size:12px;line-height:1;min-width:23px;height:23px;display:inline-grid;place-items:center;background:#ffcf83;color:#1c3025;border-radius:50%;font-weight:750;text-shadow:none}
+.walk-immersive .walk-overlay{position:absolute;z-index:2;left:clamp(24px,4.2vw,76px);bottom:clamp(36px,6.5vh,84px);width:min(510px,46vw);max-width:calc(100% - 48px);color:#fffcf4;text-shadow:0 2px 13px #07171099}
+.walk-immersive .walk-heading{margin:0 0 13px}
+.walk-immersive .walk-heading .walk-kicker{color:#ffdb95;letter-spacing:.12em;font-size:11px;margin-bottom:7px}
+.walk-immersive .walk-heading h2{color:#fffaf0;font-size:clamp(43px,5.4vw,80px);line-height:.98;margin:0 0 11px;letter-spacing:-.045em;text-wrap:balance}
+.walk-immersive .walk-heading p{font-size:16px;color:#f9f5e8;line-height:1.35}
+.walk-immersive .walk-scene .walk-looks-title{display:none}
+.walk-immersive .walk-scene .walk-topic-nav{display:flex;flex-wrap:wrap;gap:2px 16px;border-bottom:1px solid #ffffff5e;margin:0 0 12px}
+.walk-immersive .walk-scene .walk-topic{min-height:44px;padding:4px 0;background:transparent;border:0;border-bottom:2px solid transparent;color:#f9f5e8;font-size:13px;text-align:left;white-space:normal;font-weight:650;text-shadow:inherit;line-height:1.18}
+.walk-immersive .walk-scene .walk-topic[aria-pressed=true]{color:#ffdc98;border-color:#ffc86b}
+.walk-immersive .walk-scene .walk-look{border:0!important}
+.walk-immersive .walk-scene .walk-look:not([open]){display:none}
+.walk-immersive .walk-scene .walk-look summary{display:none}
+.walk-immersive .walk-scene .walk-look-body{padding:0}
+.walk-immersive .walk-scene .walk-look-body>p{display:none}
+.walk-immersive .walk-scene .walk-look-body.show-observation>p{display:block;color:#f7f3e5;font-size:14px;line-height:1.45;margin:0 0 10px}
+.walk-immersive .walk-scene .walk-ask{border-left:2px solid #ffcc78;padding:0 0 0 13px}
+.walk-immersive .walk-scene .walk-ask strong{color:#ffdc98;font-size:10px;letter-spacing:.13em;margin-bottom:5px}
+.walk-immersive .walk-scene .walk-ask p{color:#fff8e8;font-size:clamp(15px,1.3vw,18px);font-weight:540;line-height:1.45}
+.walk-immersive .walk-scene .walk-save{border-color:#ffe0a4;background:#f9cb81;color:#172d20;border-radius:2px;box-shadow:0 3px 10px #081a1440;margin:12px 0 0;font-weight:720;text-shadow:none}
+.walk-immersive .walk-scene .walk-save[aria-pressed=true]{background:#ebf4de;border-color:#ebf4de;color:#254132}
+.walk-immersive .walk-scene .walk-save:hover{background:#ffe5b2;border-color:#ffe5b2}
+.walk-immersive .walk-scene .walk-more{background:transparent;border:0;font-size:12px;font-weight:650;color:#fff5df;min-height:44px;margin-left:10px;padding:5px 0;text-decoration:underline;text-underline-offset:4px;text-shadow:inherit}
+.walk-immersive .walk-scene .walk-next{color:#ffdb95;margin-top:10px;font-size:14px;min-height:44px}
+.walk-immersive .walk-scene .walk-next span{font-size:19px}
+.walk-immersive .walk-camera-ease .walk-photo{transition:transform .38s cubic-bezier(.22,.68,.3,1)}
+.walk-immersive .walk-scene a:focus-visible,.walk-immersive .walk-scene button:focus-visible{outline-color:#ffdc98;outline-offset:3px}
+@media(max-width:850px){
+ .walk-immersive .walk-scene{height:calc(var(--scene-height) + 24svh);min-height:calc(var(--scene-height) + 24svh)}
+ .walk-immersive .walk-scene-inner{width:100%;height:var(--scene-height)}
+ .walk-immersive .walk-photo-frame::after{background:linear-gradient(0deg,rgba(8,18,12,.98) 0%,rgba(8,18,12,.92) 20%,rgba(8,18,12,.70) 40%,rgba(8,18,12,.18) 62%,transparent 80%),linear-gradient(180deg,rgba(8,18,12,.68),transparent 18%);}
+ .walk-immersive .walk-photo-frame figcaption{display:none}
+ .walk-immersive .walk-scene-nav{top:7px;left:18px;right:18px;gap:9px;flex-wrap:wrap}
+ .walk-immersive .walk-scene-nav a{font-size:11px;min-height:40px}
+ .walk-immersive .walk-scene-nav a:not([aria-current="step"]):not(.walk-scene-questions){display:none}
+ .walk-immersive .walk-scene-questions{margin-left:auto}
+ .walk-immersive .walk-overlay{bottom:max(16px,env(safe-area-inset-bottom));left:20px;width:calc(100% - 40px);max-width:none}
+ .walk-immersive .walk-heading{margin-bottom:7px}
+ .walk-immersive .walk-heading .walk-kicker{display:none}
+ .walk-immersive .walk-heading h2{font-size:clamp(34px,9.4vw,56px);margin-bottom:5px}
+ .walk-immersive .walk-heading p{font-size:13px}
+ .walk-immersive .walk-scene .walk-topic-nav{gap:0 12px;margin-bottom:9px}
+ .walk-immersive .walk-scene .walk-topic{font-size:12px;min-height:44px}
+ .walk-immersive .walk-scene .walk-ask p{font-size:15px;line-height:1.36}
+ .walk-immersive .walk-scene .walk-ask strong{font-size:10px;margin-bottom:4px}
+ .walk-immersive .walk-scene .walk-save{margin-top:8px;padding:6px 12px}
+ .walk-immersive .walk-scene .walk-more{font-size:12px}
+ .walk-immersive .walk-scene .walk-next{min-height:44px;margin-top:4px}
+ .walk-immersive .walk-scene .walk-look-body.show-observation>p{font-size:12px;line-height:1.35}
+}
+@media(max-height:620px){
+ .walk-immersive .walk-scene{height:auto;min-height:0}
+ .walk-immersive .walk-scene-inner{position:relative;top:0;height:auto;min-height:max(var(--scene-height),490px);display:flex;flex-direction:column;justify-content:flex-end;padding:65px 0 22px}
+ .walk-immersive .walk-overlay{position:relative;left:auto;bottom:auto;margin-left:clamp(20px,4.2vw,76px)}
+ .walk-immersive .walk-heading h2{font-size:clamp(32px,4.5vw,50px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .walk-immersive .walk-scene{height:auto;min-height:0}
+ .walk-immersive .walk-scene-inner{position:relative;top:0}
+ .walk-immersive .walk-photo{transition:none!important;will-change:auto}
+}
