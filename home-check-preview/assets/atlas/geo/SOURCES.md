@@ -9,3 +9,5 @@ Neighborhood/corridor highlights are illustrative area guides centered on existi
 Landmark maquettes are original generated illustrations, symbolic and not scale or actual listings. The corrected Addison Circle sculpture was informed by Carol M. Highsmith's Library of Congress reference (https://www.loc.gov/item/18382384) and the town's official Blueprints page (https://parks.addisontx.gov/Parks-Trails-Art/Public-Art-In-Addison/Blueprints-at-Addison-Circle). The other maquettes depict representative landmarks/architecture; there is no claim of precise architectural survey. Map camera is a pitched MapLibre WebGL view, not a flat illustration. A static geographic fallback is provided for unavailable WebGL.
 
 MapLibre GL JS v4.7.1 (https://maplibre.org/projects/gl-js/), pinned local distribution, 3-Clause BSD license included. No paid imagery API or API key. Source last checked 2027-01-01.
+
+Additional regional NAIP extract provides full background coverage at pitched overview zoom. Downtown landmark art includes symbolic Reunion Tower, McKinney Avenue trolley, The Shed, Dallas City Hall and Old Red Courthouse. All artwork remains illustrative.

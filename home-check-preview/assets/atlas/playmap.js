@@ -15,7 +15,7 @@ function arrow(parent){const a=document.createElement('span');a.setAttribute('ar
 function markCurrent(){
  for(const b of qa('[data-map-point]')){const yes=b.dataset.mapPoint===currentPoint&&b.closest('[data-map-view]')?.dataset.mapView===currentView;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes))}
  for(const b of qa('[data-map-choice]'))b.setAttribute('aria-pressed',String(b.dataset.mapChoice===currentPoint&&b.closest('[data-map-place-list]')?.dataset.mapPlaceList===currentView));
- for(const m of markerSet){const yes=m.id===currentPoint;m.button.classList.toggle('is-selected',yes);m.button.setAttribute('aria-pressed',String(yes));m.button.style.zIndex=yes?'20':m.point.landmark!=null?'10':'3'}
+ for(const m of markerSet){const yes=m.id===currentPoint;m.button.classList.toggle('is-selected',yes);m.button.setAttribute('aria-pressed',String(yes));m.button.style.zIndex=yes?'20':m.point.landmark!=null?'10':'12'}
  if(ready&&map.getLayer('zones-selected'))map.setFilter('zones-selected',['==',['get','id'],currentPoint]);
  scheduleLayout()
 }
@@ -77,12 +77,12 @@ function layoutLabels(){
  }
  for(const m of ranked){
   const pt=m.pt,selected=m.id===currentPoint,textW=Math.min(170,Math.max(62,m.point.label.length*(wide?7.2:6.2)+19));
-  const candidates=[[0,25],[textW/2+14,0],[-textW/2-14,0],[textW/2+9,25],[-textW/2-9,25],[0,-26],[textW/2+16,-26],[-textW/2-16,-26],[0,46],[textW/2+25,46],[-textW/2-25,46],[0,-48]];
+  const candidates=[[0,25],[textW/2+14,0],[-textW/2-14,0],[textW/2+9,25],[-textW/2-9,25],[0,-26],[textW/2+16,-26],[-textW/2-16,-26],[0,46],[textW/2+25,46],[-textW/2-25,46],[0,-48],[0,-66],[textW/2+42,-42],[-textW/2-42,-42],[textW/2+48,45],[-textW/2-48,45],[textW/2+38,-72],[-textW/2-38,-72],[0,70]];
   let winner;
   for(const [x,y] of candidates){const b={l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12};if(b.l<4||b.r>w-4||b.t<3||b.b>h-3)continue;if(![...icons,...labels].some(o=>overlap(b,o))){winner={x,y,b};break}}
   if(!winner&&(selected||(wide&&m.inBounds))){const x=Math.min(w-textW/2-4,Math.max(textW/2+4,pt.x))-pt.x,y=Math.min(h-15,Math.max(15,pt.y+25))-pt.y;winner={x,y,b:{l:pt.x+x-textW/2,r:pt.x+x+textW/2,t:pt.y+y-12,b:pt.y+y+12}}}
   m.button.classList.toggle('geo-label-hidden',!winner);
-  if(winner){m.button.style.setProperty('--label-x',winner.x+'px');m.button.style.setProperty('--label-y',winner.y+'px');labels.push(winner.b)}
+  if(!winner)m.button.classList.remove('geo-leader-visible');if(winner){m.button.style.setProperty('--label-x',winner.x+'px');m.button.style.setProperty('--label-y',winner.y+'px');const d=Math.hypot(winner.x,winner.y);m.button.style.setProperty('--leader-width',Math.max(0,d-10)+'px');m.button.style.setProperty('--leader-angle',Math.atan2(winner.y,winner.x)+'rad');m.button.classList.toggle('geo-leader-visible',Math.abs(winner.x)>25||Math.abs(winner.y)>37);labels.push(winner.b)}
  }
 }
 function setModel(model,p,id){
@@ -94,7 +94,7 @@ function makeMarkers(){
  const view=views.get(currentView);
  for(const id of view.markers){const point=points[id],button=document.createElement('button');button.type='button';button.className='geo-place-marker';button.dataset.geoPoint=id;button.setAttribute('aria-label',point.name);button.setAttribute('aria-pressed','false');button.style.setProperty('--zone',point.color);
   if(point.landmark!=null){const model=document.createElement('span');model.className='geo-maquette';model.setAttribute('aria-hidden','true');setModel(model,point,id);button.append(model)}
-  const dot=document.createElement('span');dot.className='geo-pin';dot.setAttribute('aria-hidden','true');button.append(dot);
+  const leader=document.createElement('span');leader.className='geo-leader';leader.setAttribute('aria-hidden','true');button.append(leader);const dot=document.createElement('span');dot.className='geo-pin';dot.setAttribute('aria-hidden','true');button.append(dot);
   const label=document.createElement('span');label.className='geo-label';label.textContent=point.label;button.append(label);
   button.addEventListener('click',e=>{e.stopPropagation();choose(id)});
   const marker=new maplibregl.Marker({element:button,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(point.coordinate).addTo(map);
@@ -108,16 +108,16 @@ function initGeo(){
  if(!window.maplibregl){fallback();return}
  el.map.hidden=false;el.loading.hidden=false;
  const sources={roads:{type:'geojson',data:asset+'roads.geojson'},cities:{type:'geojson',data:asset+'places.geojson'},zones:{type:'geojson',data:activeZones()}};
- for(const id of ['metro','dallas','downtown'])sources[id+'-image']={type:'image',url:asset+config.aerial[id].file,coordinates:config.aerial[id].corners};
+ for(const id of ['regional','metro','dallas','downtown'])sources[id+'-image']={type:'image',url:asset+config.aerial[id].file,coordinates:config.aerial[id].corners};
  const layers=[{id:'background',type:'background',paint:{'background-color':'#172d24'}},
- ...['metro','dallas','downtown'].map(id=>({id:id+'-aerial',type:'raster',source:id+'-image',layout:{visibility:id==='metro'||id===currentView||id==='dallas'&&currentView==='downtown'?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':250}})),
+ ...['regional','metro','dallas','downtown'].map(id=>({id:id+'-aerial',type:'raster',source:id+'-image',layout:{visibility:id==='regional'||id==='metro'||id===currentView||id==='dallas'&&currentView==='downtown'?'visible':'none'},paint:{'raster-opacity':1,'raster-fade-duration':250}})),
  {id:'roads-under',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a3028','line-width':['interpolate',['linear'],['zoom'],8,1.4,11,2.8,14,4.6],'line-opacity':.69}},
  {id:'roads',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e2cfa5','line-width':['interpolate',['linear'],['zoom'],8,.45,11,1.05,14,1.8],'line-opacity':.56}},
  {id:'city-limits',type:'line',source:'cities',layout:{visibility:currentView==='downtown'?'none':'visible'},paint:{'line-color':'#eee7c6','line-width':['interpolate',['linear'],['zoom'],8,.7,12,1.4],'line-opacity':.65,'line-dasharray':[3,2]}},
  {id:'zones',type:'fill',source:'zones',paint:{'fill-color':['get','color'],'fill-opacity':.36}},
  {id:'zones-line',type:'line',source:'zones',paint:{'line-color':['get','color'],'line-width':1.45,'line-opacity':.83}},
  {id:'zones-selected',type:'line',source:'zones',filter:['==',['get','id'],currentPoint],paint:{'line-color':'#ffe2a2','line-width':2.75,'line-opacity':.95}}];
- try{map=new maplibregl.Map({container:el.map,style:{version:8,sources,layers},...cameraForView(),minZoom:8.2,maxZoom:16.2,maxPitch:65,attributionControl:false,scrollZoom:false,cooperativeGestures:true,renderWorldCopies:false,fadeDuration:reduce?0:200,dragRotate:true,antialias:true});
+ try{map=new maplibregl.Map({container:el.map,style:{version:8,sources,layers},...cameraForView(),minZoom:8.2,maxZoom:16.2,maxBounds:[[-98.85,31.7],[-94.95,34.4]],maxPitch:65,attributionControl:false,scrollZoom:false,cooperativeGestures:true,renderWorldCopies:false,fadeDuration:reduce?0:200,dragRotate:true,antialias:true});
  map.addControl(new maplibregl.NavigationControl({showZoom:true,showCompass:true,visualizePitch:true}),'bottom-right');
  map.on('load',()=>{if(!map)return;clearTimeout(loadTimer);ready=true;frame.classList.add('geo-ready');el.loading.hidden=true;el.orientation.hidden=false;el.mode.hidden=true;el.enlarge.textContent=overhead?'3D view':'Overhead';el.enlarge.setAttribute('aria-pressed',String(overhead));for(const n of qa('[data-map-view]')){n.hidden=true;for(const b of qa('[data-map-point]',n))b.tabIndex=-1}animateView(true);map.resize()});
  map.on('move',scheduleLayout);map.on('resize',scheduleLayout);

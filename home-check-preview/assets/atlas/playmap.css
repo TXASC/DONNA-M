@@ -196,3 +196,6 @@
 
 .geo-place-marker .geo-downtown-model,.geo-note-visual .geo-note-model.geo-downtown-model{background-size:300% 217%}
 .geo-place-marker .geo-downtown-model.geo-bottom-cell,.geo-note-visual .geo-note-model.geo-downtown-model.geo-bottom-cell{background-size:300% 183%}
+
+.geo-place-marker .geo-leader{position:absolute;left:50%;top:50%;width:var(--leader-width,0px);height:1.3px;background:var(--zone);transform-origin:left center;transform:rotate(var(--leader-angle,0rad));opacity:.83;z-index:0;pointer-events:none;display:none}
+.geo-place-marker.geo-leader-visible:not(.geo-label-hidden) .geo-leader{display:block}.geo-place-marker .geo-pin{z-index:2}.geo-place-marker .geo-label{z-index:3}.geo-place-marker .geo-maquette{z-index:1}
