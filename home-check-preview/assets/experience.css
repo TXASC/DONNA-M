@@ -72,3 +72,7 @@ body .nav .navlinks .btn{white-space:nowrap;padding-inline:13px}
  [data-video-walk] .cinema-stage[data-home=true] .cinema-bottom>.chapter-nav,
  [data-video-walk] .cinema-bottom>.chapter-nav{grid-row:2;grid-column:1/-1}
 }
+
+/* The film already has an upper skip link. Keep only one visible exit. */
+.cinema:has(.cinema-top a) .experience-skip-film{display:none}
+.cinema-top a{min-height:44px;display:inline-flex;align-items:center}

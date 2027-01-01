@@ -18,7 +18,7 @@ const names=Object.freeze({addison:'Addison Circle',aubrey:'Aubrey','bishop-arts
 const storageKey='mallory-review-places-v1';
 function readSaved(){try{const value=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&Object.prototype.hasOwnProperty.call(names,x)))]:[]}catch{return []}}
 const savedLink=$('[data-discuss-saved]');
-if(savedLink){const refresh=()=>{savedLink.hidden=readSaved().length===0};refresh();document.addEventListener('click',()=>queueMicrotask(refresh),true);window.addEventListener('storage',e=>{if(e.key===storageKey)refresh()});window.addEventListener('pageshow',refresh)}
+if(savedLink){const refresh=()=>{savedLink.hidden=readSaved().length===0};refresh();document.addEventListener('click',()=>setTimeout(refresh,0),true);window.addEventListener('storage',e=>{if(e.key===storageKey)refresh()});window.addEventListener('pageshow',refresh)}
 const list=$('[data-lead-shortlist]'),params=new URLSearchParams(location.search);
 if(list&&params.get('saved')==='1'&&params.get('intent')==='neighborhood'){
  let saved=readSaved();const ul=list.querySelector('[data-lead-areas]');

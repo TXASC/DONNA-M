@@ -109,6 +109,8 @@ function makeMarkers(){
   const label=document.createElement('span');label.className='geo-label';label.textContent=point.label;button.append(label);
   button.addEventListener('click',e=>{e.stopPropagation();choose(id)});
   const marker=new maplibregl.Marker({element:button,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(point.coordinate).addTo(map);
+  // MapLibre supplies a generic label; restore the actual destination after insertion.
+  button.setAttribute('aria-label',point.name);
   markerSet.push({id,button,marker,point})
  }
  for(const [label,coord] of config.contextLabels[currentView]||[]){const span=document.createElement('span');span.className='geo-context';span.textContent=label;span.setAttribute('aria-hidden','true');const marker=new maplibregl.Marker({element:span,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(coord).addTo(map);contextSet.push({marker})}
