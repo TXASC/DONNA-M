@@ -162,3 +162,40 @@
 }
 @media(max-width:360px){.play-views button{padding-inline:9px}.play-enlarge{font-size:11px}.play-note{grid-template-columns:1fr}.geo-note-visual{height:128px;min-height:0}.geo-note-body{padding:13px 15px}}
 @media(prefers-reduced-motion:reduce){.geo-maquette,.geo-pin,.geo-label{animation:none!important;transition:none!important}}
+
+/* Revision: keep the complete map in the desktop viewport and allow labels to
+   find an open position around their actual geographic anchor. */
+.play-atlas{padding-top:23px}
+.play-intro{margin-bottom:10px}
+.play-kicker{margin-bottom:5px}
+.play-intro h1{font-size:clamp(42px,4.2vw,60px);margin-bottom:3px;line-height:1.03}
+.play-intro p{font-size:15px}
+.play-controls{margin-bottom:9px;gap:11px;flex-wrap:wrap}
+.play-help{display:none}
+.geo-map-legend{padding:0;margin-left:auto;gap:7px 12px;justify-content:flex-end}
+.geo-map-legend span{font-size:10.5px}
+.play-map-frame{height:clamp(475px,calc(100svh - 258px),650px);min-height:475px;max-height:650px;aspect-ratio:auto}
+.geo-place-marker .geo-label{left:calc(50% + var(--label-x,0px));top:calc(50% + var(--label-y,25px));transform:translate(-50%,-50%)}
+.geo-place-marker .geo-downtown-model{background-image:url('geo/downtown-landmarks.webp');background-size:300% 200%;width:100px;height:100px}
+.geo-place-marker.is-selected .geo-downtown-model{width:130px;height:130px}
+.geo-note-visual{aspect-ratio:1.65;background:radial-gradient(ellipse at 50% 55%,#46634b,#152b23)}
+.geo-note-visual .geo-note-model{position:absolute;left:50%;top:50%;width:95%;aspect-ratio:1.5;max-height:95%;transform:translate(-50%,-50%);background-image:url('geo/landmarks.webp');background-size:300% 300%;background-position:var(--cell-x) var(--cell-y);background-repeat:no-repeat;filter:drop-shadow(0 7px 5px #081c1270)}
+.geo-note-visual .geo-note-model.geo-downtown-model{width:62%;aspect-ratio:1;background-image:url('geo/downtown-landmarks.webp');background-size:300% 200%}
+.geo-note-visual .geo-note-model.geo-addison-model{background-image:url('geo/addison-sculpture.webp');background-size:contain;background-position:center}
+.play-note:has(.play-drill:not([hidden])) .play-guide-link{background:transparent;border-color:#e3c58d9c;color:#fff3d8}
+.play-note:has(.play-drill:not([hidden])) .play-guide-link:hover{background:#2d4d3b}
+@media(max-width:1000px){.play-map-frame{height:clamp(475px,calc(100svh - 265px),640px)}}
+@media(max-width:760px){
+ .play-atlas{padding-top:20px}.play-intro h1{font-size:clamp(36px,9vw,48px)}.play-intro p{font-size:14px}
+ .geo-map-legend{justify-content:flex-start;width:100%;margin-left:0;gap:5px 11px;padding-top:3px}.geo-map-legend span{font-size:10px}
+ .play-map-frame{height:clamp(410px,57svh,610px);min-height:410px;max-height:610px}
+ .geo-place-marker .geo-downtown-model{width:70px;height:70px}.geo-place-marker.is-selected .geo-downtown-model{width:96px;height:96px}
+ .geo-note-visual{aspect-ratio:auto}
+ .geo-note-visual .geo-note-model.geo-downtown-model{width:98%}
+}
+
+.geo-place-marker .geo-downtown-model,.geo-note-visual .geo-note-model.geo-downtown-model{background-size:300% 217%}
+.geo-place-marker .geo-downtown-model.geo-bottom-cell,.geo-note-visual .geo-note-model.geo-downtown-model.geo-bottom-cell{background-size:300% 183%}
+
+.geo-place-marker .geo-leader{position:absolute;left:50%;top:50%;width:var(--leader-width,0px);height:1.3px;background:var(--zone);transform-origin:left center;transform:rotate(var(--leader-angle,0rad));opacity:.83;z-index:0;pointer-events:none;display:none}
+.geo-place-marker.geo-leader-visible:not(.geo-label-hidden) .geo-leader{display:block}.geo-place-marker .geo-pin{z-index:2}.geo-place-marker .geo-label{z-index:3}.geo-place-marker .geo-maquette{z-index:1}
