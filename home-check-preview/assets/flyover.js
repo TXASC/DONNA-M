@@ -28,17 +28,23 @@ function bright(map,ms=1800){const t={duration:ms};['raster-saturation','raster-
 function dusk(map){map.setPaintProperty('sat','raster-saturation',-.75);map.setPaintProperty('sat','raster-brightness-max',.62);map.setPaintProperty('roads','raster-opacity',0)}
 function fly(map,to,ms){if(calm){map.jumpTo(to);return}map.flyTo({...to,duration:ms,curve:1.5,essential:false})}
 function pin(gl,map,at,label,cls='',tag='button'){const e=document.createElement(tag);e.className='pin '+cls;if(tag==='button')e.type='button';e.innerHTML='<i></i><span></span>';$('span',e).textContent=label;new gl.Marker({element:e,anchor:'bottom'}).setLngLat(at).addTo(map);return e}
-window.Flyover={load,make,bright,dusk,fly,pin,START};
+/* No 3D on this device: tour with real aerial photos instead, one dissolve at a time. */
+function photo(stage,lon,lat,span){
+ const w=Math.min(1600,Math.max(600,Math.round(stage.clientWidth*1.25))),h=Math.round(w*Math.max(.56,stage.clientHeight/stage.clientWidth)),k=Math.cos(lat*Math.PI/180),dx=span/k,dy=span*h/w;
+ const im=new Image();im.className='fly-photo';im.alt='';im.src=ESRI+`World_Imagery/MapServer/export?bbox=${lon-dx},${lat-dy},${lon+dx},${lat+dy}&bboxSR=4326&imageSR=3857&size=${w},${h}&format=jpg&f=image`;
+ return new Promise((ok,no)=>{im.onload=()=>{const old=$$('.fly-photo',stage);stage.prepend(im);void im.offsetWidth;im.classList.add('in');setTimeout(()=>old.forEach(o=>o.remove()),1400);if(!$('.fly-credit',stage)){const c=document.createElement('span');c.className='fly-credit';c.textContent='Imagery © Esri, Maxar, Earthstar Geographics';stage.append(c)}ok()};im.onerror=no});
+}
+window.Flyover={photo,load,make,bright,dusk,fly,pin,START};
 
 /* ---------- neighborhood pages ---------- */
 $$('[data-fly]').forEach(async stage=>{
  const cfg=JSON.parse($('script[type="application/json"]',stage).textContent),el=$('.fly-map',stage),p=window.Lights.porch($('.fly-porch',stage),['The map','The view','The streets']);
- const tabs=$$('[data-stop]'),note=$('.fly-note',stage);let map,gl,pins=[];
+ const tabs=$$('[data-stop]'),note=$('.fly-note',stage);let map,gl,pins=[],flat=false;
  p.say(`Turning on the lights in ${cfg.short}`);
  function show(i){const s=cfg.stops[i];tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.stop===String(i))));pins.forEach((e,n)=>e.classList.toggle('on',n===i));if(!s)return;$('strong',note).textContent=s.name;$('span',note).textContent=s.note;note.hidden=false}
- function go(i){const s=cfg.stops[i];if(!s)return;show(i);if(map)fly(map,{padding:low(),center:[s.lon,s.lat],zoom:s.z||16.4,pitch:52,bearing:(i*55-35)%180},3200)}
+ function go(i){const s=cfg.stops[i];if(!s)return;show(i);if(flat)photo(stage,s.lon,s.lat+.0008,.0036).catch(()=>{});if(map)fly(map,{padding:low(),center:[s.lon,s.lat],zoom:s.z||16.4,pitch:52,bearing:(i*55-35)%180},3200)}
  tabs.forEach(t=>t.addEventListener('click',()=>{const i=Number(t.dataset.stop);if(!stage.contains(t))stage.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});go(i)}));
- $('[data-fly-all]',stage)?.addEventListener('click',()=>{show(-1);note.hidden=true;if(map)fly(map,home,2600)});
+ $('[data-fly-all]',stage)?.addEventListener('click',()=>{show(-1);note.hidden=true;if(flat)photo(stage,cfg.lon,cfg.lat,.013).catch(()=>{});if(map)fly(map,home,2600)});
  const low=()=>({top:60,bottom:Math.round(stage.clientHeight*.42),left:0,right:0});
  const home={padding:low(),center:[cfg.lon,cfg.lat],zoom:cfg.z,pitch:42,bearing:-14};
  try{
@@ -47,7 +53,10 @@ $$('[data-fly]').forEach(async stage=>{
   fly(map,home,5200);
   const land=()=>{p.lit(2);p.say('Lights on');bright(map);stage.classList.add('landed');pins=cfg.stops.map((s,i)=>{const e=pin(gl,map,[s.lon,s.lat],s.name);e.addEventListener('click',()=>go(i));return e})};
   if(calm)land();else map.once('moveend',land);
- }catch{stage.classList.add('still');p.say('')}
+ }catch{
+  flat=true;stage.classList.add('flat');p.lit(0);p.lit(1);
+  try{await photo(stage,cfg.lon,cfg.lat,.013);p.lit(2);stage.classList.add('landed')}catch{stage.classList.add('still');p.say('')}
+ }
 });
 
 /* ---------- all 22 on one map ---------- */

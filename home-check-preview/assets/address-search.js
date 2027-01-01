@@ -34,15 +34,18 @@ const text=(id,t)=>{$('#'+id).textContent=t;};
 const nonnegative=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0;
 let generation=0, controller=null;
 /* ---------- the scene: fly to the home while the records arrive ---------- */
-const scene=$('#hc-scene');let view=null,mark=null,house=null,at=null;
+const scene=$('#hc-scene');let flat=false,view=null,mark=null,house=null,at=null;
 if(scene&&L){house=L.porch($('.fly-porch',scene),['Your street','County record','Flood map'])}
 async function curtain(){
  if(!scene)return;scene.hidden=false;scene.classList.remove('landed','still');scene.scrollIntoView({behavior:L.calm?'auto':'smooth',block:'start'});house.reset();house.say('Finding your street');at=null;
+ $('.fly-photo',scene)?.remove();if(flat)return;
  if(view){F.dusk(view.map);mark?.remove();mark=null;return}
- try{view=await F.make($('.fly-map',scene),{interactive:true});if(at)arrive(...at)}catch{scene.classList.add('still')}
+ try{view=await F.make($('.fly-map',scene),{interactive:true});if(at)arrive(...at)}catch{flat=true;if(at)arrive(...at)}
 }
 function arrive(lon,lat,label){
- at=[lon,lat,label];if(!view)return;
+ at=[lon,lat,label];
+ if(flat){F.photo(scene,lon,lat,.0016).then(()=>{if(at?.[0]!==lon)return;house.say('Here it is');scene.classList.add('landed','flat')}).catch(()=>{});return}
+ if(!view)return;
  F.fly(view.map,{center:[lon,lat],zoom:17.3,pitch:50,bearing:-20},4200);
  const here=()=>{if(at?.[0]!==lon)return;F.bright(view.map,1500);house.say('Here it is');mark=F.pin(view.gl,view.map,[lon,lat],label,'on','div');scene.classList.add('landed')};
  if(L.calm)here();else view.map.once('moveend',here);
