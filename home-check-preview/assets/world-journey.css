@@ -1,0 +1,16 @@
+/* Cinematic world vertical slice: one authored street-to-home rail. No second picture carousel. */
+.world-cinema .world-track{height:calc(100svh + 5 * 75svh);min-height:3600px}
+.world-cinema .cinema-stage{align-items:end;background:#182e37}
+.world-cinema .cinema-veil{background:linear-gradient(0deg,#10242cd9 0%,#10242c96 27%,#10242c18 68%,transparent),linear-gradient(90deg,#10242c7d,transparent 75%)}
+.world-cinema .cinema-copy{align-self:end;padding-bottom:clamp(125px,17vh,175px);margin:0 auto;max-width:1200px}
+.world-cinema .cinema-copy .step-title{font:400 clamp(44px,6vw,96px)/1.01 var(--serif);letter-spacing:-.04em;margin:0 0 13px}
+.world-cinema .cinema-copy .step-intro{font-size:clamp(16px,1.7vw,22px);max-width:38ch;line-height:1.45}
+.world-cinema .cinema-copy.world-pending>*{opacity:0;pointer-events:none;visibility:hidden}
+.world-cinema .step-action[hidden]{display:none!important}
+.world-cinema .chapter-nav button{min-height:44px}.world-cinema .cinema-progress i{background:#efc494}
+.world-cinema .world-film-unavailable{height:auto;min-height:0}
+.world-cinema .world-film-unavailable .cinema-stage{position:relative;top:auto;min-height:360px;height:auto;padding:50px 0 90px}
+.world-cinema .world-film-unavailable .chapter-nav{display:none}
+.world-cinema .world-film-unavailable .cinema-copy{padding-bottom:60px}
+@media(max-width:700px){.world-cinema .world-track{min-height:3000px;height:calc(100svh + 5 * 70svh)}.world-cinema .cinema-stage{min-height:0;height:calc(100svh - var(--navH))}.world-cinema .cinema-copy{padding-bottom:190px}.world-cinema .scene-render-label{bottom:140px}.world-cinema .chapter-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.world-cinema .cinema-copy .step-title{font-size:clamp(36px,10vw,49px)}}
+@media(prefers-reduced-motion:reduce){.world-cinema .world-track:not(.cinema-motion-on){height:auto;min-height:0}.world-cinema .world-track:not(.cinema-motion-on) .cinema-stage{position:relative;top:auto;min-height:550px;height:auto}.world-cinema .cinema-copy>*{transition:none}}
