@@ -52,3 +52,24 @@
 [data-area-guide] .journey-chapter[data-original-story]{min-height:clamp(460px,78svh,820px)}
 [data-area-guide] .journey-chapter[data-original-story] .journey-frame{background:#203d32}
 @media(max-width:620px){[data-area-guide] .journey-chapter[data-context-visual]{min-height:350px}[data-area-guide] .journey-chapter[data-original-story]{min-height:72svh}[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(0deg,rgba(10,29,22,.98) 0%,rgba(10,29,22,.81) 55%,rgba(10,29,22,.2) 100%)}}
+
+/* Warm editorial neutrals: the neighborhood imagery supplies color. */
+[data-area-guide] .day-journey{background:#f7f4ee;color:#292725}
+[data-area-guide] .day-journey h2{color:#292725}
+[data-area-guide] .day-journey .journey-eyebrow{color:#665e52}
+[data-area-guide] .journey-nav{background:#f7f4eef5;border-block-color:#d6d0c5}
+[data-area-guide] .journey-nav a,[data-area-guide] .day-journey .journey-details{color:#514c43}
+[data-area-guide] .journey-nav a[aria-current=location]{color:#282624;border-bottom-color:#766951}
+[data-area-guide] .journey-chapter{background:#f3efe6;color:#292725;border-bottom-color:#d6d0c5}
+[data-area-guide] .journey-chapter:nth-of-type(even){background:#ebe7df}
+[data-area-guide] .journey-chapter .chapter-body b{color:#675d4e}
+[data-area-guide] .journey-chapter[data-has-visual], [data-area-guide] .journey-chapter[data-original-story] .journey-frame{background:#302c29;color:#fffaf2}
+[data-area-guide] .journey-chapter[data-has-visual]::after{background:linear-gradient(0deg,rgba(20,18,17,.96) 0%,rgba(20,18,17,.77) 27%,rgba(20,18,17,.17) 72%,rgba(20,18,17,.05) 100%)}
+[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(90deg,rgba(20,18,17,.93),rgba(20,18,17,.82) 43%,rgba(20,18,17,.20))}
+[data-area-guide] .journey-chapter[data-has-visual] .chapter-body{ text-shadow:0 2px 10px #171411 }
+[data-area-guide] .journey-chapter[data-has-visual] .chapter-body b,[data-area-guide] .journey-arrival .chapter-body b{color:#eee3d0}
+[data-area-guide] .journey-image-caption{background:#2a2622e6;color:#fffaf2}
+[data-area-guide] .journey-arrival{background:#302c29;color:#fffaf2}
+[data-area-guide] .journey-arrival a.btn{background:#f7f1e6;color:#292725;border-color:#f7f1e6}
+[data-area-guide] .journey-arrival .arrival-link{color:#fffaf2}
+@media(max-width:620px){[data-area-guide] .journey-chapter[data-context-visual]::after{background:linear-gradient(0deg,rgba(20,18,17,.97),rgba(20,18,17,.80) 54%,rgba(20,18,17,.12))}}
