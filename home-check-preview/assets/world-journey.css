@@ -14,3 +14,26 @@
 .world-cinema .world-film-unavailable .cinema-copy{padding-bottom:60px}
 @media(max-width:700px){.world-cinema .world-track{min-height:3000px;height:calc(100svh + 5 * 70svh)}.world-cinema .cinema-stage{min-height:0;height:calc(100svh - var(--navH))}.world-cinema .cinema-copy{padding-bottom:190px}.world-cinema .scene-render-label{bottom:140px}.world-cinema .chapter-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.world-cinema .cinema-copy .step-title{font-size:clamp(36px,10vw,49px)}}
 @media(prefers-reduced-motion:reduce){.world-cinema .world-track:not(.cinema-motion-on){height:auto;min-height:0}.world-cinema .world-track:not(.cinema-motion-on) .cinema-stage{position:relative;top:auto;min-height:550px;height:auto}.world-cinema .cinema-copy>*{transition:none}}
+
+/* A portrait film is cropped once, in source pixels, during atlas generation.
+   Moving tiles, poster, and endpoint holds share that exact canvas aspect.
+   Never reframe it using the landscape-specific object-position. */
+.world-cinema .cinema-viewport>picture.walk-poster{display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.world-cinema .cinema-viewport>picture.walk-poster img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center}
+.world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+.world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+ object-fit:cover!important;object-position:center center!important;transform:none!important;transition:none!important
+}
+.world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas{image-rendering:auto}
+@media(max-aspect-ratio:43/100){
+ .world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+ .world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+   object-fit:contain!important;background:#182e37
+ }
+}
+@media(orientation:landscape){
+ .world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+ .world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+   object-fit:contain!important;background:#182e37
+ }
+}
