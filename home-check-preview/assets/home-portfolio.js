@@ -84,22 +84,27 @@ function coverView(parcel){
  const h=w*CH/CW;y-=h*.1;return {xmin:x-w/2,ymin:y-h/2,xmax:x+w/2,ymax:y+h/2};
 }
 function loadPhoto(v){
- const one=host=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>{i.onload=i.onerror=null;i.removeAttribute('src');no(Error('slow'))},7000);i.referrerPolicy='no-referrer';i.alt='North-up aerial of the property';i.onload=()=>{clearTimeout(t);i.naturalWidth===CW&&i.naturalHeight===CH?ok(i):no(Error('size'))};i.onerror=()=>{clearTimeout(t);no(Error('failed'))};i.src=host+'?'+new URLSearchParams({bbox:[v.xmin,v.ymin,v.xmax,v.ymax].join(','),bboxSR:'3857',imageSR:'3857',size:CW+','+CH,format:'jpg',transparent:'false',f:'image'})});
- return one(HOSTS[0]).catch(()=>one(HOSTS[1])).catch(()=>null);
+ const one=host=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>{i.onload=i.onerror=null;i.removeAttribute('src');no(Error('slow'))},11000);i.referrerPolicy='no-referrer';i.alt='North-up aerial of the property';i.onload=()=>{clearTimeout(t);i.naturalWidth===CW&&i.naturalHeight===CH?ok(i):no(Error('size'))};i.onerror=()=>{clearTimeout(t);no(Error('failed'))};i.src=host+'?'+new URLSearchParams({bbox:[v.xmin,v.ymin,v.xmax,v.ymax].join(','),bboxSR:'3857',imageSR:'3857',size:CW+','+CH,format:'jpg',transparent:'false',f:'image'})});
+ /* Ask the second host after 3 seconds rather than waiting for the first to give up. */
+ return Promise.any([one(HOSTS[0]),new Promise(r=>setTimeout(r,3000)).then(()=>one(HOSTS[1]))]).catch(()=>null);
 }
 async function cover(n,chosen){
  const a=sheet('cover'),parcel=window.ResidentialBrief?.parcel?.()||null,v=coverView(parcel),photo=await loadPhoto(v);
  const art=el('div',null,'pf-cover-art');if(photo)art.append(photo);else a.classList.add('no-photo');
+ /* Cover photo failed: use the aerial already on the page, in its own shape, before giving up on a picture. */
+ const shown=$('#print-aerial'),reuse=!photo&&shown&&!shown.hidden&&shown.querySelector('img');
+ if(reuse){const band=el('div',null,'pf-cover-band');band.append(...[...shown.children].map(n=>n.cloneNode(true)));a.append(band)}
+ if(!photo&&!reuse)$('#portfolio-status').textContent='The aerial is unavailable, so this prints without a photo.';
  const o=svg('svg',{viewBox:`0 0 ${CW} ${CH}`,preserveAspectRatio:'xMidYMid slice','aria-hidden':'true'});
  if(photo){const defs=svg('defs',{}),g=svg('linearGradient',{id:'pf-scrim',x1:0,y1:0,x2:0,y2:1});for(const [at,op] of [[0,.66],[.2,0],[.5,0],[.76,.86],[1,.94]])g.append(svg('stop',{offset:at,'stop-color':'#0d140e','stop-opacity':op}));defs.append(g);o.append(defs,svg('rect',{width:CW,height:CH,fill:'url(#pf-scrim)'}))}
- if(parcel){const d=parcel.rings.map(r=>r.map((q,i)=>(i?'L':'M')+((q[0]-v.xmin)/(v.xmax-v.xmin)*CW).toFixed(1)+' '+((v.ymax-q[1])/(v.ymax-v.ymin)*CH).toFixed(1)).join(' ')+' Z').join(' ');if(photo)o.append(svg('path',{d,fill:'none',stroke:'#19262b','stroke-width':9,'stroke-linejoin':'round'}));o.append(svg('path',{d,fill:'none',stroke:photo?'#ffd598':'#6b5016','stroke-width':5,'stroke-linejoin':'round'}))}
+ if(parcel&&!reuse){const d=parcel.rings.map(r=>r.map((q,i)=>(i?'L':'M')+((q[0]-v.xmin)/(v.xmax-v.xmin)*CW).toFixed(1)+' '+((v.ymax-q[1])/(v.ymax-v.ymin)*CH).toFixed(1)).join(' ')+' Z').join(' ');if(photo)o.append(svg('path',{d,fill:'none',stroke:'#19262b','stroke-width':9,'stroke-linejoin':'round'}));o.append(svg('path',{d,fill:'none',stroke:photo?'#ffd598':'#6b5016','stroke-width':5,'stroke-linejoin':'round'}))}
  art.append(o);a.append(art);
  const top=el('p',null,'pf-cover-top');top.append(el('span','Mallory Adams'),el('span',new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})));
  const low=el('div',null,'pf-cover-low'),[street,...rest]=home.address.split(', ');low.append(el('h1',street),el('p',rest.join(', '),'pf-cover-city'));
  const who=$('#portfolio-name').value.trim(),pre=el('p',null,'pf-for');pre.append(el('span','Prepared for'),el('span',who,who?'pf-name':'pf-name pf-blank'));low.append(pre);
  const at=k=>chosen.indexOf(k)+1,groups=[['Buying it',['records','tour','compare']],['Owning it',['tax','year']]].map(([t,k])=>[t,k.map(at).filter(Boolean)]).filter(g=>g[1].length);
  if(groups.length){const guide=el('div',null,'pf-guide');for(const [t,p] of groups){const d=el('p');d.append(el('strong',t),el('span',(p.length>1?'Pages ':'Page ')+(p.length>1?p.slice(0,-1).join(', ')+' and '+p.at(-1):p[0])));guide.append(d)}low.append(guide)}
- low.append(el('p','Mallory Adams, Keller Williams Realty, Dallas Preston Road. '+(photo?'Imagery © Esri, Maxar, Earthstar Geographics. ':'The aerial did not load. ')+(parcel?'Lot line: '+parcel.source+' appraisal mapping, not a survey.':'No verified lot line.'),'pf-cover-fine'));
+ low.append(el('p','Mallory Adams, Keller Williams Realty, Dallas Preston Road. '+(photo||reuse?'Imagery © Esri, Maxar, Earthstar Geographics. ':'The aerial did not load. ')+(parcel?'Lot line: '+parcel.source+' appraisal mapping, not a survey.':'No verified lot line.'),'pf-cover-fine'));
  a.append(top,low);return a;
 }
 function tour(n){
@@ -150,7 +155,7 @@ async function print(){
  const b=$('#portfolio-print'),s=$('#portfolio-status');if(b.disabled)return;
  if(!document.querySelector('#portfolio-pages input:checked')){s.textContent='Choose at least one page.';return}
  b.disabled=true;s.textContent='Preparing pages…';
- try{const ok=await window.ResidentialBrief.print(compose);s.textContent=ok?'':'Try that again.'}catch{s.textContent='Try that again.'}finally{b.disabled=!facts}
+ try{const ok=await window.ResidentialBrief.print(compose);if(!ok)s.textContent='Try that again.';else if(s.textContent==='Preparing pages…')s.textContent=''}catch{s.textContent='Try that again.'}finally{b.disabled=!facts}
 }
 document.addEventListener('DOMContentLoaded',()=>{$('#portfolio-print')?.addEventListener('click',print)});
 window.addEventListener('afterprint',()=>document.body.classList.remove('portfolio-print','pf-no-records'));

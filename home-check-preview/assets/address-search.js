@@ -80,7 +80,7 @@ function geocode(q,signal){
   frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Address lookup');
   const params=new URLSearchParams({address:q,benchmark:'Public_AR_Current',vintage:'Current_Current',layers:'Counties,Unified School Districts',format:'jsonp',callback:'result'});
   const url='https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?'+params;
-  let timer;const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',message);signal.removeEventListener('abort',abort);frame.remove();};
+  let timer;const slow=setTimeout(()=>{if(!signal.aborted)status.textContent='Still checking the address service…'},5000);const cleanup=()=>{clearTimeout(timer);clearTimeout(slow);window.removeEventListener('message',message);signal.removeEventListener('abort',abort);frame.remove();};
   const abort=()=>{cleanup();reject(new Error('cancelled'));};
   const message=e=>{if(e.source!==frame.contentWindow||e.data?.token!==token)return;cleanup();if(e.data.error)reject(new Error('lookup unavailable'));else resolve(e.data.data);};
   window.addEventListener('message',message);signal.addEventListener('abort',abort,{once:true});

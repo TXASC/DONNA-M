@@ -41,3 +41,12 @@ Cover, tour checklist, three-home comparison, homestead tax break and first-year
 - The district comes from the Census geocoder's Unified School Districts layer, never from the nearest campus.
 - Comparison homes are held in page memory for the visit. The cover name is never stored or sent.
 - Test: `node home-check-preview/tools/test-home-portfolio.cjs`.
+
+## Pre-launch fixes (branch `review/prelaunch-fixes`)
+From four outside reviews, each finding checked before it was accepted.
+
+- Printing waits for the aerial; the cover asks both Esri hosts and falls back to the aerial already on the page.
+- Portfolio pages grow instead of overlapping on narrow screens. "Nearby does not mean assigned" now sits above the ratings.
+- `tools/build.py` stops by default because it would overwrite the current guides. `tools/launch.py` makes the public copy.
+- `_headers`: framing blocked, one-hour asset cache. The reviewer's fuller CSP (`frame-src 'self'` with no Census script source) would break the address lookup, so it was not used.
+- One version stamp per shared asset; lighter hero image for phones; 404 links to Home Check.

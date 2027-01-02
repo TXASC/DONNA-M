@@ -33,7 +33,7 @@ body.portfolio-print #property-print-sheet .sheet-facts dl>div{padding:1pt 0 3pt
 body.portfolio-print #property-print-sheet .print-category p{font-size:7.5pt;line-height:1.2;margin:1.5pt 0}
 body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{display:none!important}
 /* One letter page less the .43in margins. Kept a little short so no browser spills to a blank page. */
-.pf-sheet{position:relative;box-sizing:border-box;width:100%;height:10.05in;overflow:hidden;break-inside:avoid;color:#1f261f;font:11pt/1.45 var(--sans)}
+.pf-sheet{position:relative;box-sizing:border-box;width:100%;min-height:10.05in;display:flex;flex-direction:column;color:#1f261f;font:11pt/1.45 var(--sans)}
 #portfolio-front .pf-sheet,body.portfolio-print #property-print-sheet{break-after:page}
 #portfolio-back .pf-sheet:not(:last-child){break-after:page}
 .pf-sheet :is(h1,h2,h3,p,ol,table){margin:0;color:inherit}
@@ -41,8 +41,8 @@ body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{displ
 .pf-sheet .pf-sub{font:400 19pt/1.1 var(--serif);margin-top:22pt}
 .pf-sheet .pf-lead{font:400 17pt/1.35 var(--serif);margin-top:9pt}
 .pf-sheet .pf-body{font-size:12pt;margin-top:12pt}
-.pf-sheet .pf-fine{position:absolute;left:0;right:0;bottom:27pt;font-size:8pt;line-height:1.45;color:#454c41}
-.pf-sheet .pf-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12pt;font-size:8pt;color:#454c41;border-top:.5pt solid #b9ad90;padding-top:6pt}
+.pf-sheet .pf-fine{margin-top:auto;padding:12pt 0 8pt;font-size:8pt;line-height:1.45;color:#454c41}
+.pf-sheet .pf-foot{display:flex;justify-content:space-between;gap:12pt;font-size:8pt;color:#454c41;border-top:.5pt solid #b9ad90;padding-top:6pt}
 .pf-write{height:25pt;border-bottom:.6pt solid #8f8570}
 .pf-checks{display:grid;grid-template-columns:1fr 1fr;gap:19pt 26pt;margin-top:20pt}
 .pf-sheet .pf-checks h3{display:flex;align-items:center;gap:8pt;font:400 16pt/1.1 var(--serif)}
@@ -60,6 +60,8 @@ body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{displ
 .pf-year th{width:29%;font-size:18pt}.pf-year .pf-date{color:#6b5016}
 .pf-year td{height:60pt;font:400 14.5pt/1.3 var(--serif)}
 .pf-year .pf-tick{width:30pt;padding:0}.pf-year .pf-tick::after{content:"";display:block;width:12pt;height:12pt;border:1.1pt solid #26352a;margin-left:auto}
+.pf-sheet.pf-cover{height:10.05in;overflow:hidden;break-inside:avoid}
+.pf-sheet .pf-write{flex:none}
 .pf-cover{color:#fffaf0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .pf-cover-art,.pf-cover-art>*{position:absolute;inset:0;width:100%;height:100%}.pf-cover-art img{object-fit:cover}
 .pf-cover-top{position:absolute;left:30pt;right:30pt;top:26pt;display:flex;justify-content:space-between;align-items:baseline;font-size:11pt}
@@ -72,5 +74,6 @@ body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{displ
 .pf-guide{display:flex;gap:44pt;margin-top:17pt}.pf-guide p{font-size:10pt}.pf-guide strong{display:block;font:400 15pt/1.25 var(--serif)}
 .pf-cover-low .pf-cover-fine{font-size:7.5pt;margin-top:14pt}
 /* No photo: dark ink on plain paper. Never a stand-in picture. */
+.pf-cover-band{position:absolute;left:0;right:0;top:62pt;aspect-ratio:8/5;overflow:hidden}.pf-cover-band>*{position:absolute;inset:0;width:100%;height:100%}
 .pf-cover.no-photo{color:#1f261f;border:1pt solid #b9ad90}.no-photo .pf-name{border-color:#6b5016}
 }

@@ -113,6 +113,8 @@ def patch(path):
     h=re.sub(r'assets/address-search\.(js|css)\?v=\d+',rf'assets/address-search.\1?v={V}',h);h=re.sub(r'assets/lead-intake\.js\?v=\d+',f'assets/lead-intake.js?v={V}',h)
     f.write_text(h)
 if __name__=='__main__':
+    if '--overwrite-guides' not in sys.argv:
+        sys.exit('Stopped: this script predates the current guides. Running it replaces their titles, descriptions and structured data\nwith older text on 32 pages. To launch, use tools/launch.py. To run it anyway, add --overwrite-guides.')
     for s,p in D.P.items(): guide(s,p)
     hub()
     for p in ['','home-check/','my-home/','sell/','buy/','about/','connect/','first-home-night/','privacy/']: patch(p)

@@ -14,8 +14,7 @@ The second review introduces paired elevated and street-level original rendering
 
 ## Editing the site (January 2027 rebuild)
 
-- Neighborhood words, stops and facts live in `tools/places.py`. Run `python3 tools/build.py` after any edit. Do not hand-edit `neighborhoods/*/index.html`; the build overwrites them.
-- The shared banner, footer, notices and page descriptions live in `tools/build.py`.
+- Edit `neighborhoods/*/index.html` directly. `tools/build.py` and `tools/places.py` are from an older version: running the build replaces the current guide titles, descriptions and structured data, so it now stops unless told otherwise.
 - `assets/lights.js` is the street banner, the loading house and the 22 windows. `assets/flyover.js` is the aerial map. `assets/address-search.js` is Home Check.
-- Launch: fill in `BROKER` and `IABS` in `tools/build.py`, connect the contact form, set up an Esri basemap account for the aerial imagery, then run `python3 tools/build.py --site https://YOURDOMAIN`. That removes the hide-from-Google tag and writes the sitemap. `_headers` and `404.html` are for Cloudflare.
+- Launch: get the brokerage name and IABS form, connect the contact form, set up an Esri basemap account for the aerial imagery, then run `tools/launch.py` (usage is at the top of the file). It makes a separate launch copy with canonicals, sitemap and robots.txt, and leaves this folder alone. `_headers` and `404.html` are for Cloudflare.
 - The HeyGen film is no longer used on any page because of its watermark. The file is still in `assets/`.
