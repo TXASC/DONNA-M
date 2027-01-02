@@ -1,0 +1,124 @@
+/* Cinematic world vertical slice: one authored street-to-home rail. No second picture carousel. */
+.world-cinema .world-track{height:calc(100svh + 5 * 75svh);min-height:3600px}
+.world-cinema .cinema-stage{align-items:end;background:#182e37}
+.world-cinema .cinema-veil{background:linear-gradient(0deg,#10242cd9 0%,#10242c96 27%,#10242c18 68%,transparent),linear-gradient(90deg,#10242c7d,transparent 75%)}
+.world-cinema .cinema-copy{align-self:end;padding-bottom:clamp(125px,17vh,175px);margin:0 auto;max-width:1200px}
+.world-cinema .cinema-copy .step-title{font:400 clamp(44px,6vw,96px)/1.01 var(--serif);letter-spacing:-.04em;margin:0 0 13px}
+.world-cinema .cinema-copy .step-intro{font-size:clamp(16px,1.7vw,22px);max-width:38ch;line-height:1.45}
+.world-cinema .cinema-copy.world-pending>*{opacity:0;pointer-events:none;visibility:hidden}
+.world-cinema .step-action[hidden]{display:none!important}
+.world-cinema .chapter-nav button{min-height:44px}.world-cinema .cinema-progress i{background:#efc494}
+.world-cinema .world-film-unavailable{height:auto;min-height:0}
+.world-cinema .world-film-unavailable .cinema-stage{position:relative;top:auto;min-height:360px;height:auto;padding:50px 0 90px}
+.world-cinema .world-film-unavailable .chapter-nav{display:none}
+.world-cinema .world-film-unavailable .cinema-copy{padding-bottom:60px}
+@media(max-width:700px){.world-cinema .world-track{min-height:3000px;height:calc(100svh + 5 * 70svh)}.world-cinema .cinema-stage{min-height:0;height:calc(100svh - var(--navH))}.world-cinema .cinema-copy{padding-bottom:190px}.world-cinema .scene-render-label{bottom:140px}.world-cinema .chapter-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.world-cinema .cinema-copy .step-title{font-size:clamp(36px,10vw,49px)}}
+@media(prefers-reduced-motion:reduce){.world-cinema .world-track:not(.cinema-motion-on){height:auto;min-height:0}.world-cinema .world-track:not(.cinema-motion-on) .cinema-stage{position:relative;top:auto;min-height:550px;height:auto}.world-cinema .cinema-copy>*{transition:none}}
+
+/* A portrait film is cropped once, in source pixels, during atlas generation.
+   Moving tiles, poster, and endpoint holds share that exact canvas aspect.
+   Never reframe it using the landscape-specific object-position. */
+.world-cinema .cinema-viewport>picture.walk-poster{display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.world-cinema .cinema-viewport>picture.walk-poster img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center}
+.world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+.world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+ object-fit:cover!important;object-position:center center!important;transform:none!important;transition:none!important
+}
+.world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas{image-rendering:auto}
+@media(max-aspect-ratio:43/100){
+ .world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+ .world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+   object-fit:contain!important;background:#182e37
+ }
+}
+@media(orientation:landscape){
+ .world-cinema .cinema-stage[data-portrait="true"] .film-frame-canvas,
+ .world-cinema .cinema-stage[data-portrait="true"] .walk-poster img{
+   object-fit:contain!important;background:#182e37
+ }
+}
+
+/* Scoped route: no alteration to the existing neighborhood engine. */
+.world-cinema .audition-track{height:calc(100svh + (var(--scene-count,7) - 1) * 75svh);min-height:0}
+.world-cinema .audition-track .chapter-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.world-cinema .audition-track .cinema-viewport :is(video,.desktop-endpoint){object-fit:cover;object-position:center;transform:none}
+.world-cinema .audition-track .cinema-viewport .desktop-endpoint{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.world-cinema .audition-track .desktop-endpoint[hidden]{display:none!important}
+.world-cinema .audition-track .cinema-veil{background:linear-gradient(90deg,#10242c8c 0%,#10242c30 45%,transparent 76%),linear-gradient(0deg,#10242cc7,transparent 52%)}
+.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(100px,15vh,155px)}
+.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(42px,5.7vw,78px)}
+.world-cinema .audition-track .cinema-copy .step-intro{max-width:37ch}
+.world-cinema .audition-track.world-film-unavailable{height:auto}
+@media(max-width:700px){.world-cinema .audition-track{height:calc(100svh + (var(--scene-count,7) - 1) * 68svh);min-height:0}.world-cinema .audition-track .chapter-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.world-cinema .audition-track .cinema-copy{padding-bottom:188px}.world-cinema .audition-track .scene-render-label{bottom:146px}.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(36px,9vw,52px)}.world-cinema .audition-track .cinema-copy .step-intro{max-width:30ch;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.world-cinema .audition-track:not(.cinema-motion-on){height:auto;min-height:0}}
+
+/* The current fact remains readable while the camera moves. CTA is still endpoint-only. */
+.world-cinema .audition-track .cinema-copy.camera-moving{opacity:1;transform:none}
+
+/* V2 reading rhythm: stable scene composition, longer native holds, no scroll hijack. */
+.world-cinema .audition-track{height:calc(100svh + (var(--scene-count,7) - 1) * 132svh);min-height:0}
+.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(92px,11vh,125px)}
+.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(38px,4.8vw,68px);line-height:1.04;margin:0 0 11px}
+.world-cinema .audition-track .cinema-copy .step-intro{max-width:47ch;min-height:4.35em;font-size:clamp(16px,1.5vw,20px);line-height:1.45;margin:0 0 14px}
+.world-cinema .audition-track .cinema-copy .step-insight{max-width:49ch;min-height:3.15em;font-size:clamp(14px,1.1vw,16px);line-height:1.45;margin:0 0 10px;color:#fff8ed}
+.world-cinema .step-insight>span:first-child{display:block;color:#edcba0;font:700 11px/1.4 var(--sans);letter-spacing:.04em;margin-bottom:4px}
+.world-cinema .story-action-slot{min-height:51px}
+.world-cinema .story-action-slot .step-action{margin:0;min-height:48px}
+.world-cinema .audition-track .cinema-copy .step-title,.world-cinema .audition-track .cinema-copy .step-intro,.world-cinema .audition-track .cinema-copy .step-insight{transition:none!important;transform:none!important}
+.world-cinema .audition-track .desktop-film-canvas{position:absolute!important;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;z-index:-4;opacity:0;transform:none!important;transition:none!important;pointer-events:none}
+.world-cinema .audition-track .native-canvas-ready .desktop-film-canvas{opacity:1}
+.world-cinema .audition-track .native-canvas-ready .walk-film{opacity:0!important}
+.world-cinema .audition-track .native-canvas-ready .walk-poster{visibility:hidden}
+.world-cinema .audition-track .cinema-veil{background:linear-gradient(90deg,#10242cb0 0%,#10242c32 48%,transparent 81%),linear-gradient(0deg,#10242ccd,transparent 60%)}
+@media(max-width:700px){.world-cinema .audition-track{height:calc(100svh + (var(--scene-count,7) - 1) * 118svh)}.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(146px,19vh,174px);width:calc(100% - 36px)}.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(34px,7.8vw,45px);margin-bottom:9px}.world-cinema .audition-track .cinema-copy .step-intro{max-width:36ch;font-size:15px;min-height:5.6em;margin-bottom:10px;line-height:1.42}.world-cinema .audition-track .cinema-copy .step-insight{max-width:40ch;min-height:3.5em;font-size:13.7px;line-height:1.4;margin-bottom:8px}.world-cinema .story-action-slot{min-height:46px}.world-cinema .story-action-slot .step-action{min-height:44px}.world-cinema .audition-track .cinema-veil{background:linear-gradient(0deg,#10242ce8 0%,#10242c96 32%,#10242c32 56%,transparent 73%)}}
+@media(max-width:700px) and (max-height:700px){.world-cinema .audition-track .cinema-copy{padding-bottom:133px}.world-cinema .audition-track .cinema-copy .step-title{font-size:31px}.world-cinema .audition-track .cinema-copy .step-intro{font-size:14px;min-height:0}.world-cinema .audition-track .cinema-copy .step-insight{min-height:0;font-size:13px}.world-cinema .story-action-slot{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.world-cinema .audition-track:not(.cinema-motion-on){height:auto;min-height:0}}
+
+.journey-continuity{display:flex;justify-content:space-between;gap:16px;padding-block:24px;flex-wrap:wrap}.journey-continuity a{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+
+.journey-continuity .route-sources{width:100%;margin:0;font-size:12px}.route-sources a{color:inherit;text-underline-offset:3px}
+
+/* Readable, static neighborhood answer content; not hidden in a script or film. */
+.area-answer-guide{padding-block:clamp(45px,7vw,88px);background:var(--paper,#f4efe6)}
+.area-answer-guide .wrap{max-width:1050px}
+.area-guide-heading h1{font:400 clamp(40px,5vw,68px)/1.06 var(--serif);margin:0 0 15px;letter-spacing:-.035em}
+.area-guide-summary{font-size:clamp(18px,2.1vw,23px);line-height:1.5;max-width:72ch;margin:0 0 14px}
+.area-answer-guide .guide-byline{font-size:13px;letter-spacing:.01em;color:inherit;opacity:.8;line-height:1.5;margin:0 0 31px}
+.area-answer-guide .guide-byline a,.area-answer-guide .answer-source{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.area-answer-list{display:grid;grid-template-columns:1fr 1fr;gap:0 42px}
+.area-answer-list .answer-block{border-top:1px solid #233d3630;padding:23px 0 24px}
+.area-answer-list h3{font:500 clamp(21px,2vw,27px)/1.22 var(--serif);margin:0 0 10px}
+.area-answer-list p,.area-guide-next p{font:400 16px/1.65 var(--sans);margin:0;max-width:70ch}
+.answer-source{font-size:12px;white-space:normal}
+.area-guide-next{border-top:1px solid #233d3644;padding:28px 0 16px;margin-top:12px}
+.area-guide-next h2{font:400 clamp(26px,3vw,38px)/1.2 var(--serif);margin:0 0 12px}
+.area-guide-next .btn{margin-top:16px}
+.area-guide-next .journey-details{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+.area-guide-links{display:flex;gap:12px 22px;flex-wrap:wrap;margin-top:22px}
+.area-guide-links a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.area-answer-guide .fine{line-height:1.5;margin-top:20px}
+@media(max-width:700px){.area-answer-list{grid-template-columns:1fr;gap:0}.area-answer-list .answer-block{padding:18px 0}.area-guide-summary{font-size:18px}.area-answer-guide .guide-byline{margin-bottom:20px}}
+
+/* V3: make the scroll itself the journey. A short, continuous, motion-weighted rail. */
+.world-cinema .audition-track{height:calc(100svh + 310svh);min-height:0}
+.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(86px,10vh,112px)}
+.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(38px,5vw,70px);margin-bottom:12px}
+.world-cinema .audition-track .cinema-copy .step-intro{min-height:3em;max-width:43ch;font-size:clamp(16px,1.5vw,20px);margin-bottom:12px}
+.world-cinema .audition-track .cinema-copy .step-insight{min-height:2.65em;max-width:46ch;margin-bottom:8px}
+.world-cinema .audition-track .cinema-progress i{transition:none}
+@media(max-width:700px){.world-cinema .audition-track{height:calc(100svh + 260svh);min-height:0}.world-cinema .audition-track .cinema-copy{padding-bottom:clamp(140px,18vh,165px)}.world-cinema .audition-track .cinema-copy .step-title{font-size:clamp(34px,8.1vw,45px)}.world-cinema .audition-track .cinema-copy .step-intro{min-height:3.9em;font-size:15px;line-height:1.42}.world-cinema .audition-track .cinema-copy .step-insight{min-height:2.85em;font-size:13.7px}}
+@media(max-width:700px) and (max-height:700px){.world-cinema .audition-track .cinema-copy{padding-bottom:125px}.world-cinema .audition-track .cinema-copy .step-intro,.world-cinema .audition-track .cinema-copy .step-insight{min-height:0}.world-cinema .audition-track .cinema-copy .step-title{font-size:31px}}
+.world-cinema .audition-track.world-film-unavailable{height:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){.world-cinema .audition-track:not(.cinema-motion-on){height:auto;min-height:0}}
+
+/* Route-length settings are authored from actual camera movement, not chapter count. */
+.world-cinema .authored-route{height:calc(100svh + var(--route-desktop, 220svh));min-height:0}
+.world-cinema .authored-route .chapter-nav{grid-template-columns:repeat(var(--chapter-count,5),minmax(0,1fr))}
+@media(max-width:700px){.world-cinema .authored-route{height:calc(100svh + var(--route-phone, 180svh))}.world-cinema .authored-route .chapter-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.world-cinema .authored-route.world-film-unavailable{height:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){.world-cinema .authored-route:not(.cinema-motion-on){height:auto;min-height:0}}
+
+/* The rest of the visit is readable, not a second exhausting picture carousel. */
+.area-day-summary{padding-block:clamp(35px,5vw,65px);background:var(--paper,#f4efe6)}
+.area-day-summary .wrap{max-width:1000px}.area-day-summary h2{font:400 clamp(31px,4vw,48px)/1.12 var(--serif);margin:0 0 24px}.area-day-summary ol{list-style:none;margin:0;padding:0}.area-day-summary li{display:grid;grid-template-columns:minmax(88px,120px) minmax(150px,230px) 1fr;align-items:start;gap:16px;padding:14px 0;border-top:1px solid #52615c35}.area-day-summary li>span{font:600 13px/1.6 var(--sans);color:inherit;opacity:.72}.area-day-summary h3{font:500 19px/1.35 var(--serif);margin:0}.area-day-summary li>p{margin:0;line-height:1.55;font-size:15px}.area-day-summary a{color:inherit;text-underline-offset:3px}.area-day-summary #day-home{margin-top:14px}
+@media(max-width:700px){.area-day-summary li{grid-template-columns:80px 1fr;gap:3px 13px}.area-day-summary li p{grid-column:2}.area-day-summary h3{font-size:18px}.area-day-summary li>span{font-size:12px}}
