@@ -1,0 +1,351 @@
+{
+"taxYear": 2026,
+"label": "2026–27",
+"retrieved": "2027-01-01",
+"exemption": 140000,
+"exemptionSource": "https://comptroller.texas.gov/taxes/property-tax/exemptions/",
+"note": "Total adopted school tax rate per $100. Key is the Census district GEOID. Highland Park 4823250 is the Dallas County district.",
+"sources": {
+"collin": "https://collincad.org/tax-rates-and-exemptions/",
+"dallas": "https://www.dallascounty.org/departments/tax/tax-rates.php",
+"denton": "https://taxweb.dentoncounty.gov/truth-in-taxation",
+"tarrant": "https://www.tarrantcountytx.gov/content/main/en/tax/property-tax/truth-in-taxation-summary.html"
+},
+"districts": {
+"4807780": {
+"n": "Aledo ISD",
+"r": 1.1775,
+"s": "tarrant"
+},
+"4807890": {
+"n": "Allen ISD",
+"r": 1.1037,
+"s": "collin"
+},
+"4808340": {
+"n": "Anna ISD",
+"r": 1.2158,
+"s": "collin"
+},
+"4808670": {
+"n": "Argyle ISD",
+"r": 1.1558,
+"s": "denton"
+},
+"4808700": {
+"n": "Arlington ISD",
+"r": 1.0961,
+"s": "tarrant"
+},
+"4808910": {
+"n": "Aubrey ISD",
+"r": 1.2011,
+"s": "denton"
+},
+"4809200": {
+"n": "Azle ISD",
+"r": 1.085,
+"s": "tarrant"
+},
+"4810230": {
+"n": "Birdville ISD",
+"r": 1.18654,
+"s": "tarrant"
+},
+"4810350": {
+"n": "Bland ISD",
+"r": 0.8809,
+"s": "collin"
+},
+"4810590": {
+"n": "Blue Ridge ISD",
+"r": 1.2162,
+"s": "collin"
+},
+"4812180": {
+"n": "Burleson ISD",
+"r": 1.2552,
+"s": "tarrant"
+},
+"4813020": {
+"n": "Carroll ISD",
+"r": 0.9269,
+"s": "tarrant"
+},
+"4813050": {
+"n": "Carrollton-Farmers Branch ISD",
+"r": 0.9481,
+"s": "dallas"
+},
+"4813170": {
+"n": "Castleberry ISD",
+"r": 1.2469,
+"s": "tarrant"
+},
+"4813230": {
+"n": "Cedar Hill ISD",
+"r": 1.1195,
+"s": "dallas"
+},
+"4813290": {
+"n": "Celina ISD",
+"r": 1.2088,
+"s": "collin"
+},
+"4814850": {
+"n": "Community ISD",
+"r": 1.2011,
+"s": "collin"
+},
+"4815210": {
+"n": "Coppell ISD",
+"r": 0.9857,
+"s": "dallas"
+},
+"4815910": {
+"n": "Crowley ISD",
+"r": 1.2552,
+"s": "tarrant"
+},
+"4816230": {
+"n": "Dallas ISD",
+"r": 0.985735,
+"s": "dallas"
+},
+"4816860": {
+"n": "DeSoto ISD",
+"r": 1.2125,
+"s": "dallas"
+},
+"4816740": {
+"n": "Denton ISD",
+"r": 1.1528,
+"s": "denton"
+},
+"4817640": {
+"n": "Duncanville ISD",
+"r": 1.0903,
+"s": "dallas"
+},
+"4817700": {
+"n": "Eagle Mountain-Saginaw ISD",
+"r": 1.2457,
+"s": "tarrant"
+},
+"4818810": {
+"n": "Everman ISD",
+"r": 1.1771,
+"s": "tarrant"
+},
+"4819080": {
+"n": "Farmersville ISD",
+"r": 1.2131,
+"s": "collin"
+},
+"4819170": {
+"n": "Ferris ISD",
+"r": 1.1967,
+"s": "dallas"
+},
+"4819700": {
+"n": "Fort Worth ISD",
+"r": 1.029099,
+"s": "tarrant"
+},
+"4820010": {
+"n": "Frisco ISD",
+"r": 1.0194,
+"s": "collin"
+},
+"4820340": {
+"n": "Garland ISD",
+"r": 1.1393,
+"s": "dallas"
+},
+"4820960": {
+"n": "Godley ISD",
+"r": 1.2845,
+"s": "tarrant"
+},
+"4821420": {
+"n": "Grand Prairie ISD",
+"r": 1.003119,
+"s": "dallas"
+},
+"4821660": {
+"n": "Grapevine-Colleyville ISD",
+"r": 0.8686,
+"s": "dallas"
+},
+"4823250": {
+"n": "Highland Park ISD",
+"r": 0.8128,
+"s": "dallas"
+},
+"4824060": {
+"n": "Hurst-Euless-Bedford ISD",
+"r": 1.0526,
+"s": "tarrant"
+},
+"4824420": {
+"n": "Irving ISD",
+"r": 0.9884,
+"s": "dallas"
+},
+"4825260": {
+"n": "Keller ISD",
+"r": 1.0852,
+"s": "tarrant"
+},
+"4825500": {
+"n": "Kennedale ISD",
+"r": 1.1352,
+"s": "tarrant"
+},
+"4825980": {
+"n": "Krum ISD",
+"r": 1.2006,
+"s": "denton"
+},
+"4826430": {
+"n": "Lake Dallas ISD",
+"r": 1.2552,
+"s": "denton"
+},
+"4826490": {
+"n": "Lake Worth ISD",
+"r": 1.2265,
+"s": "tarrant"
+},
+"4826670": {
+"n": "Lancaster ISD",
+"r": 1.1791,
+"s": "dallas"
+},
+"4827210": {
+"n": "Leonard ISD",
+"r": 1.2252,
+"s": "collin"
+},
+"4827300": {
+"n": "Lewisville ISD",
+"r": 1.0778,
+"s": "denton"
+},
+"4827720": {
+"n": "Little Elm ISD",
+"r": 1.2252,
+"s": "denton"
+},
+"4828380": {
+"n": "Lovejoy ISD",
+"r": 1.2373,
+"s": "collin"
+},
+"4828920": {
+"n": "Mansfield ISD",
+"r": 1.1469,
+"s": "tarrant"
+},
+"4829850": {
+"n": "McKinney ISD",
+"r": 1.0347,
+"s": "collin"
+},
+"4830120": {
+"n": "Melissa ISD",
+"r": 1.2008,
+"s": "collin"
+},
+"4830390": {
+"n": "Mesquite ISD",
+"r": 1.0862,
+"s": "dallas"
+},
+"4833180": {
+"n": "Northwest ISD",
+"r": 1.0638,
+"s": "denton"
+},
+"4834920": {
+"n": "Pilot Point ISD",
+"r": 0.9179,
+"s": "denton"
+},
+"4835100": {
+"n": "Plano ISD",
+"r": 1.03275,
+"s": "collin"
+},
+"4835310": {
+"n": "Ponder ISD",
+"r": 1.2328,
+"s": "denton"
+},
+"4835850": {
+"n": "Princeton ISD",
+"r": 1.2011,
+"s": "collin"
+},
+"4836000": {
+"n": "Prosper ISD",
+"r": 1.2011,
+"s": "collin"
+},
+"4837020": {
+"n": "Richardson ISD",
+"r": 1.1319,
+"s": "dallas"
+},
+"4837650": {
+"n": "Rockwall ISD",
+"r": 1.0669,
+"s": "collin"
+},
+"4838220": {
+"n": "Royse City ISD",
+"r": 1.2552,
+"s": "collin"
+},
+"4839180": {
+"n": "Sanger ISD",
+"r": 1.1256,
+"s": "denton"
+},
+"4840470": {
+"n": "Slidell ISD",
+"r": 0.9726,
+"s": "denton"
+},
+"4841880": {
+"n": "Sunnyvale ISD",
+"r": 1.194,
+"s": "dallas"
+},
+"4843140": {
+"n": "Trenton ISD",
+"r": 1.1882,
+"s": "collin"
+},
+"4843890": {
+"n": "Van Alstyne ISD",
+"r": 1.1687,
+"s": "collin"
+},
+"4845540": {
+"n": "White Settlement ISD",
+"r": 1.1528,
+"s": "tarrant"
+},
+"4845670": {
+"n": "Whitewright ISD",
+"r": 0.9381,
+"s": "collin"
+},
+"4846530": {
+"n": "Wylie ISD",
+"r": 1.1752,
+"s": "collin"
+}
+}
+}

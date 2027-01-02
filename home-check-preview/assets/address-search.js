@@ -36,7 +36,7 @@ let generation=0, controller=null;
 /* Render public aerial at the matched point, without moving the page or tilting imagery. */
 const propertyMap=window.HomePropertyMap?.init();
 function arrive(lon,lat){propertyMap?.start(lon,lat)}
-function offstage(){propertyMap?.reset();window.ResidentialBrief?.reset()}
+function offstage(){propertyMap?.reset();window.ResidentialBrief?.reset();window.HomePortfolio?.reset()}
 /* ---------- the verdict: say what it means and what to do next ---------- */
 const verdict=$('#verdict');let current=null;
 const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -44,7 +44,7 @@ const btn=(txt,fn,alt)=>{const b=el('button',txt,'btn'+(alt?' alt':''));b.type='
 const out=(txt,href,alt)=>{const a=el('a',txt,'btn'+(alt?' alt':''));a.href=href;if(/^http/.test(href)){a.target='_blank';a.rel='noopener'}return a};
 function say(kind,title,...kids){if(!verdict)return;verdict.hidden=false;verdict.className='verdict '+kind;verdict.replaceChildren(el('h3',title),...kids.filter(Boolean))}
 function row(...b){const d=el('div',null,'choices');d.append(...b);return d}
-function carry(hs){if(!current)return;current.hs=hs;L?.home.set({address:current.address,county:current.county,homestead:hs})}
+function carry(hs){if(!current)return;current.hs=hs;window.HomePortfolio?.homestead(hs);L?.home.set({address:current.address,county:current.county,homestead:hs})}
 function onFile(manual=false){carry('on file');say('good',manual===true?'Reported on file':'Homestead on file',el('p','Confirm the exemption is in your name if you moved recently.'))}
 function missing(manual=false){
  carry('none shown');
@@ -52,10 +52,10 @@ function missing(manual=false){
 }
 function notOwed(){say('good','No filing indicated',el('p','The general residence homestead exemption is for your primary home.'))}
 function owed(){
- const v=Number(current?.value),cut=Math.min(140000,v>0?v:140000),yr=Math.round(cut*.01/10)*10,f=fileLinks[current?.fips]||['your appraisal district',directory];
+ const v=Number(current?.value),cut=Math.min(140000,v>0?v:140000),real=window.HomePortfolio?.saving?.(),yr=real?.known?Math.round(real.saves):Math.round(cut*.01/10)*10,f=fileLinks[current?.fips]||['your appraisal district',directory];
  const ol=el('ol');['Get a Texas driver’s license or ID that shows this address.','Fill out Form 50-114, or file online with '+f[0]+'.','Lived here in past years too? Ask for those. Late applications are accepted for up to two years after that year’s taxes became delinquent.'].forEach(t=>ol.append(el('li',t)));
  const more=el('details',null,'verdict-detail');more.append(el('summary','Application guide'),ol,el('p','Filing is free. Ask the district who qualifies.'));
- const example=el('details',null,'verdict-detail');example.append(el('summary','Illustrative tax savings'),el('p','About '+money(yr)+' a year','big'),el('p','Example only: '+money(cut)+' at a school tax rate of $1.00 per $100. Your rate and eligibility may differ.','fine'));
+ const example=el('details',null,'verdict-detail');example.append(el('summary','Illustrative tax savings'),el('p','About '+money(yr)+' a year','big'),el('p',(real?.known?money(cut)+' at the '+real.name+' '+real.label+' rate of $'+real.rate+' per $100. School tax only. Eligibility may differ.':'Example only: '+money(cut)+' at a school tax rate of $1.00 per $100. Your rate and eligibility may differ.'),'fine'));
  say('','Potential tax relief',el('p','Check your eligibility.'),row(out('File with '+f[0],f[1]),out('Form 50-114',FORM,true)),more,example);
  
 }
@@ -78,7 +78,7 @@ function geocode(q,signal){
  return new Promise((resolve,reject)=>{
   const frame=document.createElement('iframe'), token='hc_'+crypto.randomUUID().replaceAll('-','');
   frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Address lookup');
-  const params=new URLSearchParams({address:q,benchmark:'Public_AR_Current',vintage:'Current_Current',layers:'Counties',format:'jsonp',callback:'result'});
+  const params=new URLSearchParams({address:q,benchmark:'Public_AR_Current',vintage:'Current_Current',layers:'Counties,Unified School Districts',format:'jsonp',callback:'result'});
   const url='https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?'+params;
   let timer;const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',message);signal.removeEventListener('abort',abort);frame.remove();};
   const abort=()=>{cleanup();reject(new Error('cancelled'));};
@@ -122,7 +122,7 @@ function parcelDefaults(county){
 }
 function safeStreet(m){return norm(m.matchedAddress.split(',')[0]);}
 /* Census shortens street words ("CO RD 592", "TRL"); counties may spell them out. Try both, match exactly. */
-const neat=a=>a.split(',').map((x,i)=>{x=x.trim();return i===2?x:x.toLowerCase().replace(/(^|\s)([a-z])/g,(m,b,c)=>b+c.toUpperCase())}).join(', ').replace(/, ([A-Z]{2}), (\d{5})$/,', $1 $2');
+const neat=a=>a.split(',').map((x,i)=>{x=x.trim();return i===2?x:x.toLowerCase().replace(/(^|\s)([a-z])/g,(m,b,c)=>b+c.toUpperCase()).replace(/\bMc([a-z])/g,(m,c)=>'Mc'+c.toUpperCase())}).join(', ').replace(/, ([A-Z]{2}), (\d{5})$/,', $1 $2');
 const WORDS=[['COUNTY ROAD','CO RD','CR'],['FARM TO MARKET ROAD','FARM TO MARKET','FM RD','FM'],['STATE HIGHWAY','STATE HWY','ST HWY','SH'],['TRL','TRAIL'],['PKWY','PARKWAY'],['BLVD','BOULEVARD'],['AVE','AVENUE'],['CIR','CIRCLE'],['CT','COURT'],['DR','DRIVE'],['LN','LANE'],['PL','PLACE'],['RD','ROAD'],['ST','STREET'],['TER','TERRACE'],['XING','CROSSING'],['CV','COVE'],['PT','POINT'],['HOLW','HOLLOW'],['RDG','RIDGE'],['VW','VIEW'],['SQ','SQUARE'],['HWY','HIGHWAY'],['BND','BEND'],['LOOP','LP']];
 function spellings(street){const s=norm(street),all=new Set([s]);WORDS.forEach((g,i)=>g.forEach(w=>{const re=i<3?new RegExp('(^\\d+ (?:[NSEW] )?)'+w+'(?= )'):new RegExp(' '+w+'(?=$| [NSEW]$)');if(re.test(s))g.forEach(v=>all.add(s.replace(re,(x,a)=>i<3?a+v:' '+v)))}));return [...all]}
 function safeMatch(m,street,city,zip){const a=norm(city),b=norm(m.addressComponents.city),z=norm(zip),target=norm(m.addressComponents.zip);return !!a&&!!b&&/^\d{5}(?:-?\d{4})?$/.test(z)&&/^\d{5}(?:-?\d{4})?$/.test(target)&&spellings(safeStreet(m)).includes(norm(street))&&a===b&&z.slice(0,5)===target.slice(0,5);}
@@ -201,11 +201,13 @@ function render(m,id){
  const county=m.geographies.Counties[0], links=countyLinks[county.GEOID]||['County directory',directory];
  status.textContent='Address matched';live.hidden=false;const shown=neat(m.matchedAddress);current={address:shown,county:county.NAME,fips:county.GEOID};carry('unknown');
  arrive(m.coordinates.x,m.coordinates.y);window.ResidentialBrief?.start({lon:m.coordinates.x,lat:m.coordinates.y,address:shown,county:county.NAME});
+ const isd=m.geographies['Unified School Districts'],named=isd?.length===1&&/^48\d{5}$/.test(String(isd[0].GEOID))?{geoid:String(isd[0].GEOID),name:String(isd[0].NAME).replace(/Independent School District/,'ISD')}:null;
+ window.HomePortfolio?.start({address:shown,county:county.NAME,lon:m.coordinates.x,lat:m.coordinates.y,district:named});
  text('live-address',shown);text('live-county',county.NAME);text('live-flood','Checking…');text('flood-context','FEMA · approximate point');
  $('#county-record').href=links[1];$('#county-record').textContent=links[0]+' record';
  $('#map-record').href='https://www.openstreetmap.org/?mlat='+m.coordinates.y+'&mlon='+m.coordinates.x+'#map=17/'+m.coordinates.y+'/'+m.coordinates.x;
  parcelDefaults(county.GEOID);const signal=controller.signal;
- const recordTasks=[flood(m,id,signal),parcel(m,id,county.GEOID,signal)];if(!['48085','48121'].includes(county.GEOID))recordTasks.push(boundary(m,id,county.GEOID,signal));void Promise.allSettled(recordTasks).then(()=>{if(id===generation)window.ResidentialBrief?.recordsComplete()});
+ const recordTasks=[flood(m,id,signal),parcel(m,id,county.GEOID,signal)];if(!['48085','48121'].includes(county.GEOID))recordTasks.push(boundary(m,id,county.GEOID,signal));void Promise.allSettled(recordTasks).then(()=>{if(id===generation){window.HomePortfolio?.records({value:current?.value});window.ResidentialBrief?.recordsComplete()}});
 }
 form.addEventListener('submit',e=>{e.preventDefault();void search(input.value.trim());});
 input.addEventListener('input',()=>{if(!live.hidden||!sample.hidden||go.disabled||!choose.hidden){fresh();busy(false);idle.hidden=false;status.textContent='Ready to search';}});
