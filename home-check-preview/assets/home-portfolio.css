@@ -1,0 +1,76 @@
+/* Home Check portfolio: screen section and the five printed pages around the records sheet. */
+.homecheck-page .portfolio-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.8fr);gap:clamp(26px,4vw,60px);padding:34px 0;border-top:1px solid #bfb7a9;color:#272c26}
+.homecheck-page .portfolio-section[hidden]{display:none}
+.homecheck-page .portfolio-section h2{font:400 clamp(30px,3.4vw,44px)/1.05 var(--serif);letter-spacing:-.03em;margin:0 0 18px;color:#292b27}
+.homecheck-page .portfolio-section h3{font:400 24px/1.1 var(--serif);margin:0 0 10px;color:#292b27}
+html body.homecheck-page .portfolio-section p{color:#4e534c}
+html body.homecheck-page .portfolio-section .pf-tax-big{font:400 clamp(52px,6.4vw,92px)/.95 var(--serif);letter-spacing:-.045em;color:#6b5016;margin:0;padding-bottom:.12em;font-variant-numeric:lining-nums}
+.homecheck-page .pf-tax p:last-child{margin:4px 0 0;font-size:16px;line-height:1.5;max-width:30ch}
+.homecheck-page .pf-make .field label{display:block;font-size:14px;margin-bottom:6px;color:#30352e}
+.homecheck-page .pf-make .field input{width:100%;min-height:48px;background:#fffdf8;color:#292c28;border:1px solid #8f8878;border-radius:6px;padding:0 12px;font-size:16px}
+.homecheck-page #portfolio-pages{border:0;padding:0;margin:16px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.homecheck-page #portfolio-pages legend{padding:0;font-size:14px;color:#30352e}
+.homecheck-page #portfolio-pages label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;color:#30352e;cursor:pointer}
+.homecheck-page #portfolio-pages input{width:19px;height:19px;accent-color:#26352a;flex:none;margin:0}
+html body.homecheck-page #portfolio-print{background:#2b302a;border-color:#2b302a;color:#fffdf7;border-radius:6px;min-height:48px}
+html body.homecheck-page #portfolio-print:disabled{opacity:.6}
+.homecheck-page .pf-status{margin:8px 0 0;font-size:14px;min-height:1.4em}
+.homecheck-page #portfolio-seen{margin:0;padding:0;list-style:none}
+.homecheck-page #portfolio-seen li{font:400 19px/1.25 var(--serif);padding:10px 0;border-bottom:1px solid var(--hc-line);color:#30352e}
+.homecheck-page #portfolio-seen-note{font-size:14px;margin:10px 0 0}
+@media(max-width:1040px){.homecheck-page .portfolio-section{grid-template-columns:1fr 1.2fr}.homecheck-page .pf-homes{grid-column:1/-1}}
+@media(max-width:700px){.homecheck-page .portfolio-section{grid-template-columns:minmax(0,1fr);padding:26px 0}}
+.pf-print{display:none}
+@media print{
+body.residential-print.portfolio-print>#portfolio-front,body.residential-print.portfolio-print>#portfolio-back{display:block!important}
+/* Inside the portfolio, the records sheet uses the same typefaces as the pages around it. */
+body.portfolio-print #property-print-sheet,body.portfolio-print #property-print-sheet :is(.sheet-fine,.sheet-parcel p){font-family:var(--sans)!important}
+body.portfolio-print #property-print-sheet :is(.sheet-brand,.sheet-title,h1,h2,h3,dd,.sheet-footer strong,.sheet-footer>span){font-family:var(--serif)}
+body.portfolio-print #property-print-sheet :is(dd,h1,h3,.sheet-footer strong,.sheet-brand){font-weight:400}
+body.portfolio-print #property-print-sheet .sheet-title{font-size:24pt;margin:2pt 0}
+body.portfolio-print #property-print-sheet .sheet-head{padding-bottom:6pt;margin-bottom:7pt}
+body.portfolio-print #property-print-sheet .sheet-facts dl>div{padding:1pt 0 3pt}
+body.portfolio-print #property-print-sheet .print-category p{font-size:7.5pt;line-height:1.2;margin:1.5pt 0}
+body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{display:none!important}
+/* One letter page less the .43in margins. Kept a little short so no browser spills to a blank page. */
+.pf-sheet{position:relative;box-sizing:border-box;width:100%;height:10.05in;overflow:hidden;break-inside:avoid;color:#1f261f;font:11pt/1.45 var(--sans)}
+#portfolio-front .pf-sheet,body.portfolio-print #property-print-sheet{break-after:page}
+#portfolio-back .pf-sheet:not(:last-child){break-after:page}
+.pf-sheet :is(h1,h2,h3,p,ol,table){margin:0;color:inherit}
+.pf-sheet .pf-title{font:400 36pt/1 var(--serif);letter-spacing:-.035em;padding-bottom:15pt;border-bottom:1.5pt solid #26352a}
+.pf-sheet .pf-sub{font:400 19pt/1.1 var(--serif);margin-top:22pt}
+.pf-sheet .pf-lead{font:400 17pt/1.35 var(--serif);margin-top:9pt}
+.pf-sheet .pf-body{font-size:12pt;margin-top:12pt}
+.pf-sheet .pf-fine{position:absolute;left:0;right:0;bottom:27pt;font-size:8pt;line-height:1.45;color:#454c41}
+.pf-sheet .pf-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12pt;font-size:8pt;color:#454c41;border-top:.5pt solid #b9ad90;padding-top:6pt}
+.pf-write{height:25pt;border-bottom:.6pt solid #8f8570}
+.pf-checks{display:grid;grid-template-columns:1fr 1fr;gap:19pt 26pt;margin-top:20pt}
+.pf-sheet .pf-checks h3{display:flex;align-items:center;gap:8pt;font:400 16pt/1.1 var(--serif)}
+.pf-box{display:block;width:11pt;height:11pt;border:1.1pt solid #26352a;flex:none}
+.pf-sheet .pf-checks p{font-size:10.5pt;line-height:1.45;margin-top:5pt;min-height:46pt;color:#30372d}
+.pf-sheet table{width:100%;border-collapse:collapse}
+.pf-sheet :is(th,td){text-align:left;border-bottom:.6pt solid #b9ad90;padding:0 9pt;vertical-align:middle}
+.pf-sheet th{font:400 13pt/1.15 var(--serif);padding-left:0}
+.pf-compare table{table-layout:fixed}.pf-compare th{width:24%}.pf-compare td{border-left:.6pt solid #b9ad90;height:49pt}
+.pf-compare .pf-known td{font:400 13pt/1.15 var(--serif);color:#6b5016;height:38pt;padding:4pt 9pt}
+.pf-sheet .pf-big{font:400 88pt/.95 var(--serif);letter-spacing:-.045em;color:#6b5016;margin-top:26pt;padding-bottom:15pt;font-variant-numeric:lining-nums}
+.pf-tax table{margin-top:20pt}.pf-tax .pf-sub{margin-top:24pt}
+.pf-tax :is(th,td){height:36pt}.pf-tax td{text-align:right;font-size:12pt;padding-right:0;font-variant-numeric:tabular-nums}
+.pf-tax ol{padding-left:17pt;margin-top:8pt!important;font-size:13pt;line-height:1.95}
+.pf-year th{width:29%;font-size:18pt}.pf-year .pf-date{color:#6b5016}
+.pf-year td{height:60pt;font:400 14.5pt/1.3 var(--serif)}
+.pf-year .pf-tick{width:30pt;padding:0}.pf-year .pf-tick::after{content:"";display:block;width:12pt;height:12pt;border:1.1pt solid #26352a;margin-left:auto}
+.pf-cover{color:#fffaf0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.pf-cover-art,.pf-cover-art>*{position:absolute;inset:0;width:100%;height:100%}.pf-cover-art img{object-fit:cover}
+.pf-cover-top{position:absolute;left:30pt;right:30pt;top:26pt;display:flex;justify-content:space-between;align-items:baseline;font-size:11pt}
+.pf-cover-top span:first-child{font:400 19pt/1 var(--serif)}
+.pf-cover-low{position:absolute;left:30pt;right:30pt;bottom:26pt}
+.pf-cover-low h1{font:400 56pt/.95 var(--serif);letter-spacing:-.045em;overflow-wrap:break-word}
+.pf-cover-low .pf-cover-city{font-size:13pt;margin-top:9pt}
+.pf-cover-low .pf-for{display:flex;align-items:flex-end;gap:9pt;margin-top:19pt;font:italic 400 16pt/1.2 var(--serif)}
+.pf-for .pf-name{flex:1;border-bottom:.8pt solid #f0d7a8;min-height:18pt;font-style:normal}
+.pf-guide{display:flex;gap:44pt;margin-top:17pt}.pf-guide p{font-size:10pt}.pf-guide strong{display:block;font:400 15pt/1.25 var(--serif)}
+.pf-cover-low .pf-cover-fine{font-size:7.5pt;margin-top:14pt}
+/* No photo: dark ink on plain paper. Never a stand-in picture. */
+.pf-cover.no-photo{color:#1f261f;border:1pt solid #b9ad90}.no-photo .pf-name{border-color:#6b5016}
+}

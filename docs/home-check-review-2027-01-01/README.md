@@ -33,3 +33,11 @@ Test address: 315 S Chestnut St, McKinney 75069. It is a public heritage site (C
 Physical iPhone or Android, Safari, a paper printer, and the deployed version of these fixes.
 
 Imagery in these screenshots © Esri, Maxar, Earthstar Geographics.
+
+## Portfolio pages (branch `review/home-check-portfolio-pages`)
+Cover, tour checklist, three-home comparison, homestead tax break and first-year calendar, printed with the existing records sheet from Home Check.
+
+- School tax rates: `assets/residential-data/school-tax-rates.json`, tax year 2026, 67 districts, from the Collin, Dallas, Denton and Tarrant official pages on 2027-01-01. Refresh every November once districts adopt. A district that is not listed shows the $140,000 exemption with no dollar estimate.
+- The district comes from the Census geocoder's Unified School Districts layer, never from the nearest campus.
+- Comparison homes are held in page memory for the visit. The cover name is never stored or sent.
+- Test: `node home-check-preview/tools/test-home-portfolio.cjs`.
