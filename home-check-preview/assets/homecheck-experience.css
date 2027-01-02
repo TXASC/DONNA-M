@@ -136,5 +136,15 @@ body.residential-print #property-print-sheet{color:#292d27!important;font-family
 #property-print-sheet .sheet-footer strong{color:#292d27;font:600 16pt Georgia,serif}
 #property-print-sheet .sheet-fine{font-size:7.4pt;line-height:1.35;color:#4a4d46}
 #property-print-sheet #print-aerial{print-color-adjust:exact}
+/* .sheet-parcel svg paints an opaque panel; the overlay sits on the photo and must stay clear. */
+#property-print-sheet .sheet-parcel #print-aerial>svg{height:100%;border:0;background:none}
+#property-print-sheet .sheet-nearby a{font-size:8pt;color:inherit}
+#property-print-sheet .sheet-top{grid-template-columns:.96fr 1fr}
+#property-print-sheet .sheet-nearby{margin-top:6pt;padding-top:5pt}
+#property-print-sheet #print-nearby{gap:5pt 13pt}
+#property-print-sheet .sheet-footer{margin-top:7pt}
+#property-print-sheet .sheet-fine{font-size:6.8pt;line-height:1.28}
 #property-print-sheet [hidden]{display:none!important}
 }
+/* Campus and distance disclaimer: a shared dark-section rule was turning this pale green on cream (1.25:1). */
+html body.homecheck-page .nearby-section .nearby-foot{color:#4e534c!important;font-size:13px;line-height:1.5}

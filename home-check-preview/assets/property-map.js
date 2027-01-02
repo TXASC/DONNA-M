@@ -2,6 +2,9 @@
    No listing imagery, terrain tilt, house-shaped markers, or false parcel outlines. */
 (()=>{'use strict';
 const q=s=>document.querySelector(s),W=960,H=600,R=6378137,rad=Math.PI/180;
+/* World_Imagery answers HTTP 500 ("bytes") when an export needs detail finer than its level 20 tiles:
+   about 120 m of ground across 960 px in North Texas. Never ask for a narrower view than this. */
+const MIN_GROUND_M=126;
 const widths=[240,420,760,1380],MAP='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export',ALT_MAP='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export',FEMA='https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query',NS='http://www.w3.org/2000/svg';
 const xy=(lon,lat)=>[R*lon*rad,R*Math.log(Math.tan(Math.PI/4+lat*rad/2))];
 function extent(lon,lat,index){
@@ -21,7 +24,7 @@ function init(){
  function parcelView(){
   if(!parcelRings)return extent(position[0],position[1],index);
   const ps=parcelRings.flat(),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-  const base=Math.max(100/Math.cos(position[1]*rad),(maxX-minX)*1.35,(maxY-minY)*W/H*1.35),dx=Math.max(base*.72,widths[index]/420*base),dy=dx*H/W,x=(minX+maxX)/2,y=(minY+maxY)/2;
+  const floor=MIN_GROUND_M/Math.cos(position[1]*rad),base=Math.max(floor,(maxX-minX)*1.35,(maxY-minY)*W/H*1.35),dx=Math.max(floor,widths[index]/420*base),dy=dx*H/W,x=(minX+maxX)/2,y=(minY+maxY)/2;
   return {xmin:x-dx/2,ymin:y-dy/2,xmax:x+dx/2,ymax:y+dy/2,spatialReference:{wkid:3857}};
  }
  function drawParcel(){
@@ -34,7 +37,7 @@ function init(){
  const clearAerial=()=>{if(aerial){aerial.remove();aerial=null}};
  const cancelLayer=()=>{layerGeneration++;if(layerAbort){layerAbort.abort();layerAbort=null}geometry.replaceChildren()};
  function setState(next,msg){frame.dataset.state=next;loading.hidden=next==='ready';loading.textContent=msg||'';reticle.hidden=true;scale.hidden=next!=='ready';layer.disabled=next!=='ready';retry.hidden=next!=='unavailable'}
- function controls(){out.disabled=index===widths.length-1;into.disabled=index===0;scale.querySelector('span').style.width='100%';const ground=(view.xmax-view.xmin)*Math.cos(position[1]*rad);scale.style.width=(30.48/ground*100)+'%'}
+ function controls(){out.disabled=index===widths.length-1;into.disabled=index===0||(!!parcelRings&&(view.xmax-view.xmin)*Math.cos(position[1]*rad)<=MIN_GROUND_M+.5);scale.querySelector('span').style.width='100%';const ground=(view.xmax-view.xmin)*Math.cos(position[1]*rad);scale.style.width=(30.48/ground*100)+'%'}
  function reset(){generation++;stopImage();cancelLayer();position=null;view=null;parcelRings=null;parcelSource=null;parcelGroup?.replaceChildren();if(parcelLabel)parcelLabel.textContent='Looking up parcel';ready=false;floodOn=false;layer.setAttribute('aria-pressed','false');layer.disabled=true;clearAerial();setState('waiting','Preparing aerial…');status.textContent=mapNote();scene.hidden=true}
  async function flood(){
   cancelLayer();if(!floodOn||!view||!ready)return;
@@ -95,5 +98,5 @@ function init(){
  layer.addEventListener('click',()=>{if(!ready)return;floodOn=!floodOn;layer.setAttribute('aria-pressed',String(floodOn));if(floodOn)void flood();else{cancelLayer();status.textContent=mapNote()}});
  return {start,reset,setParcel,noParcel,snapshot};
 }
-window.HomePropertyMap={init,extent,mapURL,points};
+window.HomePropertyMap={init,extent,mapURL,points,MIN_GROUND_M};
 })();
