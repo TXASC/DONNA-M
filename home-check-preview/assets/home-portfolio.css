@@ -26,6 +26,11 @@ body.residential-print.portfolio-print>#portfolio-front,body.residential-print.p
 /* Inside the portfolio, the records sheet uses the same typefaces as the pages around it. */
 body.portfolio-print #property-print-sheet,body.portfolio-print #property-print-sheet :is(.sheet-fine,.sheet-parcel p){font-family:var(--sans)!important}
 body.portfolio-print #property-print-sheet :is(.sheet-brand,.sheet-title,h1,h2,h3,dd,.sheet-footer strong,.sheet-footer>span){font-family:var(--serif)}
+body.portfolio-print #property-print-sheet :is(dd,h1,h3,.sheet-footer strong,.sheet-brand){font-weight:400}
+body.portfolio-print #property-print-sheet .sheet-title{font-size:24pt;margin:2pt 0}
+body.portfolio-print #property-print-sheet .sheet-head{padding-bottom:6pt;margin-bottom:7pt}
+body.portfolio-print #property-print-sheet .sheet-facts dl>div{padding:1pt 0 3pt}
+body.portfolio-print #property-print-sheet .print-category p{font-size:7.5pt;line-height:1.2;margin:1.5pt 0}
 body.residential-print.portfolio-print.pf-no-records>#property-print-sheet{display:none!important}
 /* One letter page less the .43in margins. Kept a little short so no browser spills to a blank page. */
 .pf-sheet{position:relative;box-sizing:border-box;width:100%;height:10.05in;overflow:hidden;break-inside:avoid;color:#1f261f;font:11pt/1.45 var(--sans)}

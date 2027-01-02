@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg',base='../assets/residential-data/',rad=Math.PI/180,mi=3958.7613;
 const categories=[['nature','Nature','#337763'],['food','Food & coffee','#a85b34'],['worship','Places of worship','#6c597e'],['entertainment','Entertainment','#9a6330'],['essentials','Daily essentials','#386679']];
 const dist=(x,y,a,b)=>{const d=(b-y)*rad,l=(a-x)*rad,h=Math.sin(d/2)**2+Math.cos(y*rad)*Math.cos(b*rad)*Math.sin(l/2)**2;return 2*mi*Math.asin(Math.min(1,Math.sqrt(h)))};
-const title=s=>s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase()):s;
+const title=s=>s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase()).replace(/\bIsd\b/g,'ISD').replace(/\bMc([a-z])/g,(m,c)=>'Mc'+c.toUpperCase()):s;
 const within=(x,y,c)=>x>=c[0]&&y>=c[1]&&x<=c[2]&&y<=c[3];
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const svg=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);return e};
