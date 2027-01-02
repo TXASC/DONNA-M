@@ -175,7 +175,7 @@ async function parcel(m,id,county,signal){
   }
   if(id!==generation)return;
   if(!verified){propertyMap?.noParcel('Parcel not verified');const c=countyLinks[county];text('parcel-state',rows.length>1?'Several records':'No exact record');askCounty(c[0],c[1],rows.length>1?'More than one record shares this address.':'We found your street, but not an exact county record.');return;}
-  const v=verified;void boundary(m,id,county,signal,v.id);current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
+  const v=verified;const boundaryWork=boundary(m,id,county,signal,v.id);current.value=v.value;if(v.hs==='On file')onFile();else if(v.hs==='None shown')missing();else askCounty(countyLinks[county][0],countyLinks[county][1],'The county record did not say either way.');text('parcel-state','County record found');text('live-appraisal',nonnegative(v.value)?money(v.value):'Not recorded');text('live-appraisal-context',(v.year||'Year unknown')+' · '+v.source);
   text('live-homestead',v.hs);text('live-homestead-context',v.year?'Tax year '+v.year:'Confirm with CAD');
   text('live-year',Number(v.built)>1800&&Number(v.built)<=new Date().getFullYear()?String(v.built):'Not recorded');
   text('live-account',String(v.id??'—'));text('live-record-date',v.date||'Live source query');
@@ -183,6 +183,7 @@ async function parcel(m,id,county,signal){
   $('#parcel-extra').hidden=false;
   // Only known official domain and a numeric ID can produce a deep property link.
   if(county==='48121'&&/^\d+$/.test(String(v.id))&&v.link==='https://denton.prodigycad.com/property-detail/'+v.id){$('#county-record').href=v.link;$('#county-record').textContent='Open CAD record';}
+  await boundaryWork;
  }catch(e){if(id===generation){propertyMap?.noParcel('Parcel source unavailable');text('parcel-state','County not answering');const c=countyLinks[county];askCounty(c[0],c[1],'The county’s records are not answering right now.')}}
 }
 const floodWords=z=>z.every(x=>x==='X')?'Point outside high-risk zones':z.some(x=>/^(A|V)/.test(x))?'FEMA high-risk zone':'Verify FEMA map';
@@ -204,7 +205,7 @@ function render(m,id){
  $('#county-record').href=links[1];$('#county-record').textContent=links[0]+' record';
  $('#map-record').href='https://www.openstreetmap.org/?mlat='+m.coordinates.y+'&mlon='+m.coordinates.x+'#map=17/'+m.coordinates.y+'/'+m.coordinates.x;
  parcelDefaults(county.GEOID);const signal=controller.signal;
- void flood(m,id,signal);void parcel(m,id,county.GEOID,signal);if(!['48085','48121'].includes(county.GEOID))void boundary(m,id,county.GEOID,signal);
+ const recordTasks=[flood(m,id,signal),parcel(m,id,county.GEOID,signal)];if(!['48085','48121'].includes(county.GEOID))recordTasks.push(boundary(m,id,county.GEOID,signal));void Promise.allSettled(recordTasks).then(()=>{if(id===generation)window.ResidentialBrief?.recordsComplete()});
 }
 form.addEventListener('submit',e=>{e.preventDefault();void search(input.value.trim());});
 input.addEventListener('input',()=>{if(!live.hidden||!sample.hidden||go.disabled||!choose.hidden){fresh();busy(false);idle.hidden=false;status.textContent='Ready to search';}});
